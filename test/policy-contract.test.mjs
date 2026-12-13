@@ -41,23 +41,23 @@ const changelog = readPolicy("CHANGELOG.md");
 const readme = readPolicy("README.md");
 
 test("keeps one current Contract and managed module block", () => {
-  const start = "<!-- comins-reference:managed-start contract=v1.13 -->";
+  const start = "<!-- comins-reference:managed-start contract=v1.14 -->";
   const end = "<!-- comins-reference:managed-end -->";
   const contractVersion = contract.match(/^# Comins Contract (v\d+\.\d+)$/m)?.[1];
   const markerVersion = moduleAgents.match(/managed-start contract=(v\d+\.\d+) -->/)?.[1];
   const linkVersion = moduleAgents.match(/\[Comins Contract (v\d+\.\d+)\]/)?.[1];
 
-  assert.match(contract, /^# Comins Contract v1\.13$/m);
+  assert.match(contract, /^# Comins Contract v1\.14$/m);
   assert.equal(markerVersion, contractVersion);
   assert.equal(linkVersion, contractVersion);
-  assert.match(changelog, /^## v1\.13 - 2026-10-24 \(local, unpublished\)$/m);
+  assert.match(changelog, /^## v1\.14 - 2026-12-13 \(local, unpublished\)$/m);
   assert.equal(moduleAgents.split(start).length - 1, 1);
   assert.equal(moduleAgents.split(end).length - 1, 1);
   assert.ok(moduleAgents.indexOf(start) < moduleAgents.indexOf(end));
   assert.ok(Buffer.byteLength(agents) <= 1_400);
   assert.ok(Buffer.byteLength(moduleAgents) <= 1_000);
   assert.ok(Buffer.byteLength(readme) <= 1_800);
-  assert.ok(Buffer.byteLength(contract) <= 6_800);
+  assert.ok(Buffer.byteLength(contract) <= 7_300);
   assert.match(moduleAgents, /https:\/\/github\.com\/kim1124\/comins-governance/);
   assert.match(moduleAgents, /read the canonical[\s\S]+once per run/i);
   assert.match(moduleAgents, /For inspection-only work[\s\S]+only when a Contract stage/i);
@@ -156,6 +156,10 @@ test("requires affected documentation and its verification before development co
   assert.match(docs, /Each module owns documentation paths, sources and commands/i);
   assert.match(docs, /Other repositories and external publication retain existing approval boundaries/i);
   assert.match(readme, /COMINS_CONTRACT\.md#documentation-and-completion/);
+  assert.match(docs, /feature or verification pull request merges, start a documentation follow-up without a separate request/i);
+  assert.match(docs, /authorizes only a new documentation branch push and pull request/i);
+  assert.match(docs, /merging, deployment and publication keep their approval boundaries/i);
+  assert.match(docs, /Website documents follow published packages/i);
   for (const wrapper of [agents, moduleAgents, readme]) {
     assert.doesNotMatch(wrapper, /only affected documents without a separate request/i);
   }
@@ -163,7 +167,7 @@ test("requires affected documentation and its verification before development co
 
 test("limits routine license checks and scopes detailed evidence", () => {
   assert.ok(licensePolicy.split("\n").length <= 130);
-  assert.match(licensePolicy, /part of Comins Contract v1\.13/i);
+  assert.match(licensePolicy, /part of Comins Contract v1\.14/i);
   assert.match(
     licensePolicy,
     /applies to a module after that\s+repository separately adopts the Contract revision/i,
@@ -267,7 +271,7 @@ test("requires a delivery-capable npm service identity at release boundaries", (
   assert.match(beforeRelease, /delivery-capable[^.\n]*service identity/i);
   assert.match(afterRelease, /exact-version[^.\n]*identity/i);
 
-  assert.match(contract, /^# Comins Contract v1\.13$/m);
+  assert.match(contract, /^# Comins Contract v1\.14$/m);
   assert.doesNotMatch(moduleAgents, /COMINS_NPM_PUBLIC_(?:NAME|EMAIL)/);
 });
 

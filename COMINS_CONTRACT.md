@@ -1,4 +1,4 @@
-# Comins Contract v1.13
+# Comins Contract v1.14
 
 ## Authority and Scope
 
@@ -94,6 +94,15 @@ client or API limit.
   documentation checks, then report completion. Missing or failed required
   documentation updates or checks block completion. Check changed executable
   examples/configuration; reuse unaffected product evidence.
+- After a feature or verification pull request merges, start a documentation
+  follow-up without a separate request: compare the merged revision with the
+  module README, guides in every language pair, API references, examples and
+  changelog; update only affected documents and cite the pull request.
+- That follow-up authorizes only a new documentation branch push and pull
+  request; merging, deployment and publication keep their approval boundaries.
+  Website documents follow published packages: after a release, sync module
+  sources through website commands. Feature work completes when that pull
+  request is open or no documentation impact is reported.
 - Other repositories and external publication retain existing approval boundaries.
 
 ## Common Module Boundaries

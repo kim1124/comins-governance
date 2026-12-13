@@ -5,7 +5,18 @@
 - Added concise public bug and feature Issue Form templates, a strict read-only
   Codex analysis schema, and a maintainer-gated GitHub comment workflow.
 - Added the `comins-request` skill for a concise copyable maintainer work brief.
-- Contract v1.13 and its role-selection policy are local and unpublished.
+- Contracts v1.13 and v1.14 and the role-selection policy are local and unpublished.
+
+## v1.14 - 2026-12-13 (local, unpublished)
+
+- After a feature or verification pull request merges, require a documentation
+  follow-up without a separate request: README, guides in every language pair,
+  API references, examples and changelog, limited to affected documents.
+- Authorize only the documentation branch push and pull request for that
+  follow-up; merging, website deployment and package publication keep their
+  approval boundaries. Website documents sync after the package is published.
+- Module adoption remains separate; modules received a matching one-line
+  Module Guidance pointer.
 
 ## v1.13 - 2026-10-24 (local, unpublished)
 

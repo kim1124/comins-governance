@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "comins-governance",
-  "contractVersion": "v1.13",
+  "contractVersion": "v1.14",
   "sourceRevision": "68309e2d27d4727ee3727a651343963766ff067e",
   "sourceState": "checkout-profile",
   "files": [
