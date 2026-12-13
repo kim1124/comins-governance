@@ -16,6 +16,7 @@ Read only the reference matching the task:
 - Security/privacy: [sensitive data](SENSITIVE_DATA_STANDARD.md).
 - Public publication: [release policy](RELEASE_POLICY.md).
 - Role selection: [agent roles](docs/agent-roles.md).
+- Documentation completion: [Contract](COMINS_CONTRACT.md#documentation-and-completion).
 - Delegated work: [handoff](docs/agent-handoff.md).
 - Commit preparation: [commit messages](docs/commit-messages.md).
 - Brand/naming: [brand](BRAND.md).
