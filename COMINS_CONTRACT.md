@@ -1,4 +1,4 @@
-# Comins Contract v1.12
+# Comins Contract v1.14
 
 ## Authority and Scope
 
@@ -53,8 +53,9 @@ instruction and follow this Contract's applicable route.
 
 ## Model Configuration
 
-Managed config owns defaults. Use `.codex/agent-roles.md` for task roles;
-Governance owns [the source](docs/agent-roles.md).
+Managed config owns model IDs. Claude Opus leads and directs Codex CLI for
+cross-checks, documentation and routine work as standing delegation under
+`.codex/agent-roles.md` ([source](docs/agent-roles.md)).
 Use at most `high` for all roles; this instruction policy is not an enforced
 client or API limit.
 
@@ -80,6 +81,30 @@ client or API limit.
   signature changes or a later code change can affect the test.
 - Correct deterministic policy, type, and unit-test failures rather than
   retrying. A new commit reruns security and other diff-affected gates.
+
+## Documentation and Completion
+
+- For a development change, assess README, API references, examples and changelog
+  impact; update only affected documents without a separate request. With no
+  documentation impact, report the reason instead of changing files.
+- Document verified implementation and its limits. Do not describe unimplemented,
+  unverified or unpublished changes as supported or released.
+- Update generated documents through their source and existing generation/sync
+  commands. Each module owns documentation paths, sources and commands.
+- After implementation checks, update affected documents, run applicable
+  documentation checks, then report completion. Missing or failed required
+  documentation updates or checks block completion. Check changed executable
+  examples/configuration; reuse unaffected product evidence.
+- After a feature or verification pull request merges, start a documentation
+  follow-up without a separate request: compare the merged revision with the
+  module README, guides in every language pair, API references, examples and
+  changelog; update only affected documents and cite the pull request.
+- That follow-up authorizes only a new documentation branch push and pull
+  request; merging, deployment and publication keep their approval boundaries.
+  Website documents follow published packages: after a release, sync module
+  sources through website commands. Feature work completes when that pull
+  request is open or no documentation impact is reported.
+- Other repositories and external publication retain existing approval boundaries.
 
 ## Common Module Boundaries
 

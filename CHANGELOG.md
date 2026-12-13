@@ -5,6 +5,39 @@
 - Added concise public bug and feature Issue Form templates, a strict read-only
   Codex analysis schema, and a maintainer-gated GitHub comment workflow.
 - Added the `comins-request` skill for a concise copyable maintainer work brief.
+- Contracts v1.13 and v1.14 and the role-selection policy are local and unpublished.
+
+## v1.14 - 2026-12-13 (local, unpublished)
+
+- After a feature or verification pull request merges, require a documentation
+  follow-up without a separate request: README, guides in every language pair,
+  API references, examples and changelog, limited to affected documents.
+- Authorize only the documentation branch push and pull request for that
+  follow-up; merging, website deployment and package publication keep their
+  approval boundaries. Website documents sync after the package is published.
+- Make Claude Opus the main agent: it leads research, planning, implementation
+  and review, and directs Codex CLI. Cross-verify research, plans and reviews
+  with Sol/high or Astra/high, using live web search when research needs it.
+- Assign documentation, check execution, operations and other delegated work to
+  Sol/medium. Name models by family in guidance; exact IDs stay in configuration.
+- Module adoption remains separate; modules received a matching one-line
+  Module Guidance pointer.
+
+## v1.13 - 2026-10-24 (local, unpublished)
+
+- Lower orchestration/planning, implementation and ordinary independent review
+  to medium; use low for bounded exploration and deterministic check execution.
+  Keep difficult architecture, complex diagnosis and high-risk integration at
+  high, and operations at medium. Preserve every role's model assignment.
+- Set base planning and unspecified subagent effort to medium; align named
+  execution/Plan efforts and the Astra/medium CLI launcher.
+- Require affected README/API/example/changelog updates and documentation checks
+  before development completion; use verified behavior and generated sources.
+  Document paths and commands remain module-owned; external writes retain their
+  existing approval boundaries. No automatic commit or publication is added.
+- This adoption changes only Governance and its distribution template. Other
+  modules and personal roles are not updated. Runtime model execution and
+  quality/latency comparisons remain unverified.
 
 ## v1.12 - 2026-10-19
 
