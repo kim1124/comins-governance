@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const script=join(root,'scripts/sync-agent-roles.mjs');
-const expected={comins_orchestrator:['gpt-6-astra','medium'],comins_planner:['gpt-6-astra','medium'],comins_architect:['gpt-6-astra','high'],comins_explorer:['gpt-6.1-sol','low'],comins_worker:['gpt-6.1-sol','medium'],comins_debugger:['gpt-6-astra','high'],comins_verifier:['gpt-6.1-sol','low'],comins_reviewer:['gpt-6-astra','medium'],comins_integrator:['gpt-6-astra','high'],comins_operator:['gpt-6.1-sol','medium']};
+const expected={comins_orchestrator:['gpt-6-astra','medium'],comins_planner:['gpt-6.2-sol','high'],comins_architect:['gpt-6-astra','high'],comins_explorer:['gpt-6.2-sol','high'],comins_worker:['gpt-6.2-sol','medium'],comins_debugger:['gpt-6-astra','high'],comins_verifier:['gpt-6.2-sol','medium'],comins_reviewer:['gpt-6.2-sol','high'],comins_integrator:['gpt-6-astra','high'],comins_operator:['gpt-6.2-sol','medium']};
 function fixture(fn){const path=mkdtempSync(join(tmpdir(),'comins-roles-'));try{execFileSync('git',['init','--quiet',path],{stdio:'ignore'});fn(path)}finally{rmSync(path,{recursive:true,force:true})}}
 function run(target,...args){return spawnSync(process.execPath,[script,'--target',target,...args],{encoding:'utf8'});}
 
@@ -39,8 +39,10 @@ test('role guide copies, installed hashes and documented model assignments agree
  const rows=[...guide.matchAll(/^\|[^\n]+\| `(comins_[a-z_]+)` \| ([^|]+) \| (low|medium|high) \|/gm)];
  assert.equal(rows.length,Object.keys(expected).length);
  for(const [,name,label,effort] of rows){
-  assert.deepEqual([label.trim()==='Astra'?'gpt-6-astra':'gpt-6.1-sol',effort],expected[name]);
+  assert.ok(['Astra','Sol'].includes(label.trim()));
+  assert.deepEqual([label.trim()==='Astra'?'gpt-6-astra':'gpt-6.2-sol',effort],expected[name]);
  }
+ assert.doesNotMatch(guide,/\b(?:Sol|Astra|Opus) \d|\bgpt-\d[\w.]*-(?:sol|astra)\b/i);
  const receipt=JSON.parse(readFileSync(join(root,'.codex/comins-role-installation.json'),'utf8'));
  assert.equal(receipt.contractVersion,'v1.14');
  assert.equal(receipt.sourceState,'checkout-profile');
@@ -49,6 +51,32 @@ test('role guide copies, installed hashes and documented model assignments agree
  ].sort());
  for(const file of receipt.files)assert.equal(createHash('sha256').update(readFileSync(join(root,file.file))).digest('hex'),file.sha256);
 });
+
+test('Claude leads and directs Codex for cross-verification and delegated work',()=>{
+ const guide=readFileSync(join(root,'docs/agent-roles.md'),'utf8').replace(/\s+/g,' ');
+ assert.match(guide,/Claude Opus is the main agent/);
+ assert.match(guide,/Claude Opus writes the implementation and its regression tests/);
+ for(const name of ['explorer','planner','reviewer'])assert.match(guide,new RegExp('\\| Claude Opus/high \\| `comins_'+name+'` \\| Sol \\| high \\|'));
+ for(const name of ['worker','verifier','operator'])assert.match(guide,new RegExp('\\| Codex, directed by Claude \\| `comins_'+name+'` \\| Sol \\| medium \\|'));
+ assert.match(guide,/Use live web search actively when research needs facts outside the repository/);
+ assert.match(guide,/when one of those is performed, cross-verify it/);
+ assert.match(readFileSync(join(root,'.codex/agents/comins_worker.toml'),'utf8'),/Product implementation and its regression tests belong to the lead/);
+ assert.match(readFileSync(join(root,'.codex/agents/comins_debugger.toml'),'utf8'),/the lead writes the fix/);
+ assert.match(guide,/adopts only confirmed ones/);
+ assert.match(guide,/Do not bypass approvals or the sandbox/);
+ const contract=readFileSync(join(root,'COMINS_CONTRACT.md'),'utf8').replace(/\s+/g,' ');
+ assert.match(contract,/Claude Opus leads and directs Codex CLI/);
+});
+
+test('documented Codex command runs as written with the caller model and brief',()=>fixture(target=>{
+ const example=readFileSync(join(root,'docs/agent-roles.md'),'utf8').match(/```sh\n(codex exec[\s\S]+?)```/)?.[1];
+ assert.ok(example);
+ const bin=join(target,'bin');mkdirSync(bin);
+ const codex=join(bin,'codex');writeFileSync(codex,'#!/bin/sh\nprintf \'%s\\n\' "$@"\n');chmodSync(codex,0o755);
+ const result=spawnSync('sh',['-c',example],{encoding:'utf8',cwd:target,env:{...process.env,PATH:bin+':'+process.env.PATH,MODEL_ID:'model',BRIEF:'two words'}});
+ assert.equal(result.status,0,result.stderr);
+ assert.deepEqual(result.stdout.trimEnd().split('\n'),['exec','--ephemeral','--sandbox','read-only','-m','model','-c','model_reasoning_effort=high','-c','web_search="live"','two words']);
+}));
 
 test('orchestrator launcher passes medium execution and planning while preserving caller arguments',()=>fixture(target=>{
  const bin=join(target,'bin');mkdirSync(bin);

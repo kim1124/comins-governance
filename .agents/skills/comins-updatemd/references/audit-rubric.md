@@ -3,14 +3,14 @@
 ## External baseline
 
 Checked 2026-10-12 against OpenAI's
-[GPT-6 Astra and GPT-6.1 Sol guidance](https://developers.openai.com/api/docs/guides/latest-model)
+[Astra and Sol guidance](https://developers.openai.com/api/docs/guides/latest-model)
 and [skill/prompt audit guidance](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra).
 Astra is sensitive to conflicting skills and approval boundaries and may
 over-test small changes. Use narrow skill triggers, conditional references,
 existing authorization, explicit completion criteria, and affected checks.
 
-[Sol 6.1](https://developers.openai.com/api/docs/models/gpt-6.1-sol) has an API
-default effort of medium; Codex client defaults can differ. Comins config uses
+The [Sol model page](https://developers.openai.com/api/docs/models/gpt-6.1-sol)
+checked then lists an API default effort of medium; Codex client defaults can differ. Comins config uses
 medium execution and planning, with a policy ceiling of high. Do not
 translate effort levels between generations or claim this ceiling is enforced
 by the client. Keep model values in configuration, not automatic-guidance prose.
@@ -38,7 +38,7 @@ Anthropic's [context guidance](https://www.anthropic.com/engineering/effective-c
 also favors high-signal context and just-in-time retrieval. The
 [AGENTS.md study](https://arxiv.org/html/2602.11988v3) motivates measured
 comparisons, but its Python/earlier-model results do not establish Comins,
-Astra, or Sol 6.1 gains. No time or token improvement is inferred from bytes.
+Astra, or Sol gains. No time or token improvement is inferred from bytes.
 
 ## Instruction layers
 

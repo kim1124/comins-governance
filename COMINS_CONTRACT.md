@@ -53,8 +53,9 @@ instruction and follow this Contract's applicable route.
 
 ## Model Configuration
 
-Managed config owns defaults. Use `.codex/agent-roles.md` for task roles;
-Governance owns [the source](docs/agent-roles.md).
+Managed config owns model IDs. Claude Opus leads and directs Codex CLI for
+cross-checks, documentation and routine work as standing delegation under
+`.codex/agent-roles.md` ([source](docs/agent-roles.md)).
 Use at most `high` for all roles; this instruction policy is not an enforced
 client or API limit.
 

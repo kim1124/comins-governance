@@ -15,6 +15,11 @@
 - Authorize only the documentation branch push and pull request for that
   follow-up; merging, website deployment and package publication keep their
   approval boundaries. Website documents sync after the package is published.
+- Make Claude Opus the main agent: it leads research, planning, implementation
+  and review, and directs Codex CLI. Cross-verify research, plans and reviews
+  with Sol/high or Astra/high, using live web search when research needs it.
+- Assign documentation, check execution, operations and other delegated work to
+  Sol/medium. Name models by family in guidance; exact IDs stay in configuration.
 - Module adoption remains separate; modules received a matching one-line
   Module Guidance pointer.
 
