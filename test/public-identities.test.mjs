@@ -223,7 +223,7 @@ test('pins the credential-free Node 24 security workflow and Gitleaks asset', ()
   assert.match(workflow, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
   assert.match(workflow, /persist-credentials: false/);
   assert.match(workflow, /fetch-depth: 0/);
-  assert.match(workflow, /actions\/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38/);
+  assert.match(workflow, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
   assert.match(workflow, /node-version: 24/);
   assert.match(workflow, /package-manager-cache: false/);
   assert.match(workflow, /gitleaks_8\.30\.1_linux_x64\.tar\.gz/);
