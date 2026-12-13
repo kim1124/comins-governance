@@ -5,6 +5,23 @@
 - Added concise public bug and feature Issue Form templates, a strict read-only
   Codex analysis schema, and a maintainer-gated GitHub comment workflow.
 - Added the `comins-request` skill for a concise copyable maintainer work brief.
+- Contract v1.13 and its role-selection policy are local and unpublished.
+
+## v1.13 - 2026-10-24 (local, unpublished)
+
+- Lower orchestration/planning, implementation and ordinary independent review
+  to medium; use low for bounded exploration and deterministic check execution.
+  Keep difficult architecture, complex diagnosis and high-risk integration at
+  high, and operations at medium. Preserve every role's model assignment.
+- Set base planning and unspecified subagent effort to medium; align named
+  execution/Plan efforts and the Astra/medium CLI launcher.
+- Require affected README/API/example/changelog updates and documentation checks
+  before development completion; use verified behavior and generated sources.
+  Document paths and commands remain module-owned; external writes retain their
+  existing approval boundaries. No automatic commit or publication is added.
+- This adoption changes only Governance and its distribution template. Other
+  modules and personal roles are not updated. Runtime model execution and
+  quality/latency comparisons remain unverified.
 
 ## v1.12 - 2026-10-19
 

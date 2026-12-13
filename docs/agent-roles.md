@@ -2,32 +2,34 @@
 
 Use this guide only when selecting a task model or delegated role. Governance
 owns this source; adopted checkouts carry its identical `.codex/agent-roles.md`
-copy. Base execution remains Sol 6.1/medium with high planning. Unspecified
-subagents default to Sol 6.1/high; named role files explicitly override both
-model and effort. This role profile belongs to Contract v1.12; module adoption is separate.
+copy. Base execution and planning use Sol 6.1/medium. Unspecified subagents
+default to Sol 6.1/medium; named role files explicitly override both model and
+effort. This role profile revision is local and unpublished (v1.13).
 
 | Task | Agent name | Model | Reasoning | Scope |
 |---|---|---|---|---|
-| Scope, proposal and orchestration | `comins_orchestrator` | Astra | high | Resolve scope and completion, coordinate needed work and consolidate evidence |
-| Design review and planning | `comins_planner` | Astra | high | Proportional design, Core/framework boundaries and migration dependencies |
+| Scope, proposal and orchestration | `comins_orchestrator` | Astra | medium | Resolve scope and completion, coordinate needed work and consolidate evidence |
+| Design review and planning | `comins_planner` | Astra | medium | Proportional design, Core/framework boundaries and migration dependencies |
 | Difficult design decisions | `comins_architect` | Astra | high | Compatibility, state ownership and conflicting alternatives |
-| File/document/log exploration | `comins_explorer` | Sol 6.1 | medium | Bounded read-only evidence gathering |
-| Implementation and regression tests | `comins_worker` | Sol 6.1 | high | Implement an agreed change and run affected checks |
+| File/document/log exploration | `comins_explorer` | Sol 6.1 | low | Bounded read-only evidence gathering |
+| Implementation and regression tests | `comins_worker` | Sol 6.1 | medium | Implement an agreed change and run affected checks |
 | Complex debugging and root cause | `comins_debugger` | Astra | high | Virtualization, drag, async state, type boundaries and difficult conflicts |
-| Deterministic check execution | `comins_verifier` | Sol 6.1 | medium | Run agreed lint/type/unit/E2E/build checks and collect exact-target evidence |
-| Independent review and acceptance | `comins_reviewer` | Astra | high | Read-only correctness, missing tests and UI/API regression judgment |
+| Deterministic check execution | `comins_verifier` | Sol 6.1 | low | Run agreed lint/type/unit/E2E/build checks and collect exact-target evidence |
+| Independent review and acceptance | `comins_reviewer` | Astra | medium | Read-only correctness, missing tests and UI/API regression judgment |
 | High-risk integration review | `comins_integrator` | Astra | high | Read-only public API, security-boundary and cross-worker integration judgment |
 | Deployment, CI and branch operations | `comins_operator` | Sol 6.1 | medium | Execute confirmed procedures within existing target-specific authorization |
 
 ## Select and run
 
 Select the actual model and effort in the desktop picker when changing the main
-chat's task. Initial proposal/planning and independent acceptance use Astra/high;
-implementation uses Sol 6.1/high; routine check execution and operations use
-Sol 6.1/medium. Clear, low-risk editing may use the base configuration without a
-separate planning or review session. No role is a mandatory workflow stage.
+chat's task. Proposal/planning and ordinary independent review use Astra/medium;
+implementation uses Sol 6.1/medium; bounded exploration and deterministic checks
+use Sol 6.1/low; operations use Sol 6.1/medium. Each role uses its listed effort
+for both execution and Plan mode. Clear, low-risk editing may use the base
+configuration without a separate planning or review session. No role is a
+mandatory workflow stage.
 
-For CLI Astra/high orchestration from a module root, use the verified Governance
+For CLI Astra/medium orchestration from a module root, use the Governance
 `scripts/comins-orchestrator.sh` launcher. It supplies model, execution effort
 and planning effort explicitly without changing base configuration.
 
@@ -37,6 +39,13 @@ and effort when the host only exposes generic spawning. Astra is `gpt-6-astra`;
 Sol 6.1 is `gpt-6.1-sol`. Never silently substitute an unavailable model.
 
 ## Verification and escalation
+
+Select effort by observed complexity. Exploration that needs causal reasoning
+and ambiguous check-failure classification may use medium. Complex state/type
+changes, migration tradeoffs, or public API/security/concurrency review may use
+high. Difficult architecture, root-cause analysis and high-risk integration
+retain high. A failure count alone does not justify escalation. Explicitly
+select any changed effort in the host; it does not switch automatically.
 
 The implementation owner completes relevant regression checks. A verifier may
 execute additional agreed gates and collect logs when useful; assigning one is
@@ -87,4 +96,7 @@ already-running chats.
 Checked 2026-10-13 against OpenAI's [model guidance](https://developers.openai.com/api/docs/guides/latest-model),
 [reasoning effort](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort)
 and [subagent configuration](https://learn.chatgpt.com/docs/agent-configuration/subagents#custom-agents).
-These assignments are operational choices, not measured Comins model rankings.
+The v1.13 effort adjustments were adopted locally on 2026-10-24 from the
+[reasoning-effort guidance](https://developers.openai.com/api/docs/guides/deployment-checklist#set-up-reasoningeffort)
+reviewed in the preceding proposal. These assignments are operational choices,
+not measured Comins model rankings or verified quality/latency improvements.

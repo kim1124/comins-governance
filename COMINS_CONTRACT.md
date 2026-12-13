@@ -1,4 +1,4 @@
-# Comins Contract v1.12
+# Comins Contract v1.13
 
 ## Authority and Scope
 
@@ -80,6 +80,21 @@ client or API limit.
   signature changes or a later code change can affect the test.
 - Correct deterministic policy, type, and unit-test failures rather than
   retrying. A new commit reruns security and other diff-affected gates.
+
+## Documentation and Completion
+
+- For a development change, assess README, API references, examples and changelog
+  impact; update only affected documents without a separate request. With no
+  documentation impact, report the reason instead of changing files.
+- Document verified implementation and its limits. Do not describe unimplemented,
+  unverified or unpublished changes as supported or released.
+- Update generated documents through their source and existing generation/sync
+  commands. Each module owns documentation paths, sources and commands.
+- After implementation checks, update affected documents, run applicable
+  documentation checks, then report completion. Missing or failed required
+  documentation updates or checks block completion. Check changed executable
+  examples/configuration; reuse unaffected product evidence.
+- Other repositories and external publication retain existing approval boundaries.
 
 ## Common Module Boundaries
 

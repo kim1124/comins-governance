@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "source": "comins-governance",
+  "contractVersion": "v1.13",
+  "sourceRevision": "68309e2d27d4727ee3727a651343963766ff067e",
+  "sourceState": "checkout-profile",
+  "files": [
+    {
+      "file": ".codex/agents/comins_architect.toml",
+      "sha256": "7e91eec19351292074c3143bdc72f470e74d1767b9975497d6566eb5facb4bea"
+    },
+    {
+      "file": ".codex/agents/comins_debugger.toml",
+      "sha256": "2198805b89a75f024cccf00da8d147d870abac15f198f44f538a35938ae4dc67"
+    },
+    {
+      "file": ".codex/agents/comins_explorer.toml",
+      "sha256": "4f7fc41488f171af27028f95b0bba9f22167bf31ff95bb7d928ae97529ecac71"
+    },
+    {
+      "file": ".codex/agents/comins_integrator.toml",
+      "sha256": "6bf19be57338757209edc1c9e782298e9281b4c03780dc5ff6a741e2cbc1e7d0"
+    },
+    {
+      "file": ".codex/agents/comins_operator.toml",
+      "sha256": "2a8f7af08e35385f4c8e979e6dc89716e5304eaef3f48a35f453681ad091294b"
+    },
+    {
+      "file": ".codex/agents/comins_orchestrator.toml",
+      "sha256": "82ecba90c8c6a36e1d76d0d92c84deff61f8c06625a63f93dad6391caac846fc"
+    },
+    {
+      "file": ".codex/agents/comins_planner.toml",
+      "sha256": "b4ead80f4c964511e3f7bfa27fc64df5c99829bf5f20e16c302d0a1092ce4bbb"
+    },
+    {
+      "file": ".codex/agents/comins_reviewer.toml",
+      "sha256": "b6b5f27960b6834e6b7b3d11439bc56eff5082b4dcecdab6807b40bc5afac668"
+    },
+    {
+      "file": ".codex/agents/comins_verifier.toml",
+      "sha256": "5f64906d202eddea9ad65c1a14227b89d429e365322f11f3f3e5e8d34794785e"
+    },
+    {
+      "file": ".codex/agents/comins_worker.toml",
+      "sha256": "970d17b114c350065593cc459f71b8707e2877d9759a48fb508d3be484e79a76"
+    },
+    {
+      "file": ".codex/agent-roles.md",
+      "sha256": "d599e8500a067dd16fa435f6ed6d7a3faf38cdd56ea7b661da88ac35afded29b"
+    },
+    {
+      "file": ".codex/agent-handoff.md",
+      "sha256": "23a74b0746d9417cb1d8f923667d32eff400201c210396e3f1723beb04ac1c81"
+    }
+  ],
+  "activation": "requires repository trust and a fresh supported session; not runtime verified"
+}

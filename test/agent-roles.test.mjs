@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const script=join(root,'scripts/sync-agent-roles.mjs');
-const expected={comins_orchestrator:['gpt-6-astra','high'],comins_planner:['gpt-6-astra','high'],comins_architect:['gpt-6-astra','high'],comins_explorer:['gpt-6.1-sol','medium'],comins_worker:['gpt-6.1-sol','high'],comins_debugger:['gpt-6-astra','high'],comins_verifier:['gpt-6.1-sol','medium'],comins_reviewer:['gpt-6-astra','high'],comins_integrator:['gpt-6-astra','high'],comins_operator:['gpt-6.1-sol','medium']};
+const expected={comins_orchestrator:['gpt-6-astra','medium'],comins_planner:['gpt-6-astra','medium'],comins_architect:['gpt-6-astra','high'],comins_explorer:['gpt-6.1-sol','low'],comins_worker:['gpt-6.1-sol','medium'],comins_debugger:['gpt-6-astra','high'],comins_verifier:['gpt-6.1-sol','low'],comins_reviewer:['gpt-6-astra','medium'],comins_integrator:['gpt-6-astra','high'],comins_operator:['gpt-6.1-sol','medium']};
 function fixture(fn){const path=mkdtempSync(join(tmpdir(),'comins-roles-'));try{execFileSync('git',['init','--quiet',path],{stdio:'ignore'});fn(path)}finally{rmSync(path,{recursive:true,force:true})}}
 function run(target,...args){return spawnSync(process.execPath,[script,'--target',target,...args],{encoding:'utf8'});}
 
@@ -28,9 +28,36 @@ test('installs idempotent project roles and receipts without touching unrelated 
  const dir=join(target,'.codex/agents');mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'user.toml'),'# unrelated\n');
  assert.equal(run(target).status,0);
  const receiptPath=join(target,'.codex/comins-role-installation.json'),first=readFileSync(receiptPath,'utf8'),receipt=JSON.parse(first);
- assert.equal(receipt.contractVersion,'v1.12');assert.equal(receipt.sourceState,'checkout-profile');assert.equal(receipt.files.length,12);
+ assert.equal(receipt.contractVersion,'v1.13');assert.equal(receipt.sourceState,'checkout-profile');assert.equal(receipt.files.length,12);
  for(const file of receipt.files)assert.equal(createHash('sha256').update(readFileSync(join(target,file.file))).digest('hex'),file.sha256);
  assert.equal(run(target).status,0);assert.equal(readFileSync(receiptPath,'utf8'),first);assert.equal(readFileSync(join(dir,'user.toml'),'utf8'),'# unrelated\n');
+}));
+
+test('role guide copies, installed hashes and documented model assignments agree',()=>{
+ const guide=readFileSync(join(root,'docs/agent-roles.md'),'utf8');
+ assert.equal(readFileSync(join(root,'.codex/agent-roles.md'),'utf8'),guide);
+ const rows=[...guide.matchAll(/^\|[^\n]+\| `(comins_[a-z_]+)` \| ([^|]+) \| (low|medium|high) \|/gm)];
+ assert.equal(rows.length,Object.keys(expected).length);
+ for(const [,name,label,effort] of rows){
+  assert.deepEqual([label.trim()==='Astra'?'gpt-6-astra':'gpt-6.1-sol',effort],expected[name]);
+ }
+ const receipt=JSON.parse(readFileSync(join(root,'.codex/comins-role-installation.json'),'utf8'));
+ assert.equal(receipt.contractVersion,'v1.13');
+ assert.equal(receipt.sourceState,'checkout-profile');
+ assert.deepEqual(receipt.files.map(f=>f.file).sort(),[
+  ...Object.keys(expected).map(name=>`.codex/agents/${name}.toml`),'.codex/agent-roles.md','.codex/agent-handoff.md',
+ ].sort());
+ for(const file of receipt.files)assert.equal(createHash('sha256').update(readFileSync(join(root,file.file))).digest('hex'),file.sha256);
+});
+
+test('orchestrator launcher passes medium execution and planning while preserving caller arguments',()=>fixture(target=>{
+ const bin=join(target,'bin');mkdirSync(bin);
+ const codex=join(bin,'codex');writeFileSync(codex,'#!/bin/sh\nprintf \'%s\\n\' "$@"\n');chmodSync(codex,0o755);
+ const result=spawnSync('sh',[join(root,'scripts/comins-orchestrator.sh'),'--help','two words'],{
+  encoding:'utf8',env:{...process.env,PATH:bin+':'+process.env.PATH},
+ });
+ assert.equal(result.status,0,result.stderr);
+ assert.deepEqual(result.stdout.trimEnd().split('\n'),['--model','gpt-6-astra','-c','model_reasoning_effort="medium"','-c','plan_mode_reasoning_effort="medium"','--help','two words']);
 }));
 
 test('refuses unreviewed or locally drifted roles before partially installing other files',()=>fixture(target=>{

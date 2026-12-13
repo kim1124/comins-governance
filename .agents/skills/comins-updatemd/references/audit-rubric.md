@@ -11,7 +11,7 @@ existing authorization, explicit completion criteria, and affected checks.
 
 [Sol 6.1](https://developers.openai.com/api/docs/models/gpt-6.1-sol) has an API
 default effort of medium; Codex client defaults can differ. Comins config uses
-medium execution and high planning, with a policy ceiling of high. Do not
+medium execution and planning, with a policy ceiling of high. Do not
 translate effort levels between generations or claim this ceiling is enforced
 by the client. Keep model values in configuration, not automatic-guidance prose.
 
