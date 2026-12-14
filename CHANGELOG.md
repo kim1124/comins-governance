@@ -12,6 +12,9 @@
 
 ## v1.14 - 2026-12-13 (local, unpublished)
 
+- Stop pinning a Contract version in modules: they read the latest Contract on
+  Governance `main`, so a merge applies to every module at once. Remove the
+  version-match stop and local-only adoption; keep versions as history here.
 - Name new development branches `com-<feature>-<version>` for every agent,
   replacing the Codex-only `codex-<short-feature-name>` rule.
 - After a feature or verification pull request merges, require a documentation

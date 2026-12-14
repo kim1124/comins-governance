@@ -25,7 +25,7 @@ const script = join(
 );
 const templatePath = join(root, "templates", "module", "AGENTS.template.md");
 const configTemplatePath = join(root, "templates", "module", ".codex", "config.toml");
-const startPattern = /<!-- comins-reference:managed-start contract=v[^\s]+ -->/;
+const startPattern = /<!-- comins-reference:managed-start(?: contract=v[^\s]+)? -->/;
 const endMarker = "<!-- comins-reference:managed-end -->";
 const configStart = "# comins-reference:managed-start";
 const configEnd = "# comins-reference:managed-end";

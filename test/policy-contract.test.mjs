@@ -41,16 +41,14 @@ const changelog = readPolicy("CHANGELOG.md");
 const readme = readPolicy("README.md");
 
 test("keeps one current Contract and managed module block", () => {
-  const start = "<!-- comins-reference:managed-start contract=v1.14 -->";
+  const start = "<!-- comins-reference:managed-start -->";
   const end = "<!-- comins-reference:managed-end -->";
   const contractVersion = contract.match(/^# Comins Contract (v\d+\.\d+)$/m)?.[1];
-  const markerVersion = moduleAgents.match(/managed-start contract=(v\d+\.\d+) -->/)?.[1];
-  const linkVersion = moduleAgents.match(/\[Comins Contract (v\d+\.\d+)\]/)?.[1];
 
-  assert.match(contract, /^# Comins Contract v1\.14$/m);
-  assert.equal(markerVersion, contractVersion);
-  assert.equal(linkVersion, contractVersion);
-  assert.match(changelog, /^## v1\.14 - 2026-12-13 \(local, unpublished\)$/m);
+  assert.ok(contractVersion);
+  assert.ok(changelog.includes(`\n## ${contractVersion} - `));
+  assert.doesNotMatch(moduleAgents, /\bv\d+\.\d+/);
+  assert.match(contract, /never pin its\s+version/);
   assert.equal(moduleAgents.split(start).length - 1, 1);
   assert.equal(moduleAgents.split(end).length - 1, 1);
   assert.ok(moduleAgents.indexOf(start) < moduleAgents.indexOf(end));
@@ -58,10 +56,14 @@ test("keeps one current Contract and managed module block", () => {
   assert.ok(Buffer.byteLength(moduleAgents) <= 1_000);
   assert.ok(Buffer.byteLength(readme) <= 1_800);
   assert.ok(Buffer.byteLength(contract) <= 7_300);
-  assert.match(moduleAgents, /https:\/\/github\.com\/kim1124\/comins-governance/);
-  assert.match(moduleAgents, /read the canonical[\s\S]+once per run/i);
-  assert.match(moduleAgents, /For inspection-only work[\s\S]+only when a Contract stage/i);
-  assert.match(moduleAgents, /Stop if it is unavailable[\s\S]+heading does not match/i);
+  assert.ok(moduleAgents.includes(
+    "[Comins Contract](https://github.com/kim1124/comins-governance/blob/main/COMINS_CONTRACT.md)",
+  ));
+  assert.match(moduleAgents, /local copy counts only as freshly\s+fetched `origin\/main`/i);
+  assert.match(moduleAgents, /read the latest[\s\S]+Governance `main` once per run/i);
+  assert.match(moduleAgents, /For inspection-only work[\s\S]+only when a Contract\s+stage/i);
+  assert.match(moduleAgents, /Stop if it is unavailable\./);
+  assert.doesNotMatch(moduleAgents, /heading does not match|local-only/i);
 });
 
 test("keeps model settings in managed configuration instead of prose", () => {
@@ -167,10 +169,10 @@ test("requires affected documentation and its verification before development co
 
 test("limits routine license checks and scopes detailed evidence", () => {
   assert.ok(licensePolicy.split("\n").length <= 130);
-  assert.match(licensePolicy, /part of Comins Contract v1\.14/i);
+  assert.match(licensePolicy, /part of the Comins Contract\./i);
   assert.match(
     licensePolicy,
-    /applies to a module after that\s+repository separately adopts the Contract revision/i,
+    /latest revision on Governance\s+`main` applies to every Comins module/i,
   );
   assert.match(
     licensePolicy,

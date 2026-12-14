@@ -12,7 +12,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const FAILURE = "comins-reference: failed\n";
-const AGENTS_START_PATTERN = /<!-- comins-reference:managed-start contract=v[^\s]+ -->/g;
+const AGENTS_START_PATTERN = /<!-- comins-reference:managed-start(?: contract=v[^\s]+)? -->/g;
 const AGENTS_END_PATTERN = /<!-- comins-reference:managed-end -->/g;
 const CONFIG_START_PATTERN = /# comins-reference:managed-start/g;
 const CONFIG_END_PATTERN = /# comins-reference:managed-end/g;

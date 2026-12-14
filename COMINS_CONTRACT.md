@@ -120,11 +120,11 @@ client or API limit.
 
 ## Adoption and Records
 
-- Record behavior-changing revisions in `CHANGELOG.md`; adopt them through
-  separate reviewed module changes.
-- For explicitly approved local-only adoption, use the matching Contract in a
-  verified Governance checkout and report it as unpublished. Remote adoption
-  still requires a matching canonical version and separate write authority.
+- Modules read the latest Contract on Governance `main` and never pin its
+  version. A merge applies to every module at once; review its module impact
+  and record behavior changes in `CHANGELOG.md`.
+- Unmerged revisions do not apply to modules. Managed guidance, config and role
+  copies still sync through separate module changes.
 - Only meaningful behavior, API, configuration, security, release, or
   test-contract changes need a worklog; editorial and inspection-only work do
   not.
