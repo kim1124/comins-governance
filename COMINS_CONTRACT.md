@@ -1,4 +1,4 @@
-# Comins Contract v1.14
+# Comins Contract v1.15
 
 ## Authority and Scope
 
@@ -90,7 +90,8 @@ client or API limit.
 - Document verified implementation and its limits. Do not describe unimplemented,
   unverified or unpublished changes as supported or released.
 - Update generated documents through their source and existing generation/sync
-  commands. Each module owns documentation paths, sources and commands.
+  commands. Modules own documentation sources and commands; new documents use
+  the [format](docs/document-format.md).
 - After implementation checks, update affected documents, run applicable
   documentation checks, then report completion. Missing or failed required
   documentation updates or checks block completion. Check changed executable

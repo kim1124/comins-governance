@@ -69,20 +69,20 @@ test('Claude leads and directs Codex for cross-verification and delegated work',
 });
 
 test('documented Codex command runs as written with the caller model and brief',()=>fixture(target=>{
- const example=readFileSync(join(root,'docs/agent-roles.md'),'utf8').match(/```sh\n(codex exec[\s\S]+?)```/)?.[1];
+ const example=readFileSync(join(root,'docs/agent-roles.md'),'utf8').match(/```sh\n(env -i [\s\S]+?codex exec[\s\S]+?)```/)?.[1];
  assert.ok(example);
  const bin=join(target,'bin');mkdirSync(bin);
- const codex=join(bin,'codex');writeFileSync(codex,'#!/bin/sh\nprintf \'%s\\n\' "$@"\n');chmodSync(codex,0o755);
- const result=spawnSync('sh',['-c',example],{encoding:'utf8',cwd:target,env:{...process.env,PATH:bin+':'+process.env.PATH,MODEL_ID:'model',BRIEF:'two words'}});
+ const codex=join(bin,'codex');writeFileSync(codex,'#!/bin/sh\n[ -z "${FAKE_TOKEN+x}" ] || echo inherited\nprintf \'%s\\n\' "$@"\n');chmodSync(codex,0o755);
+ const result=spawnSync('sh',['-c',example],{encoding:'utf8',cwd:target,env:{PATH:bin+':'+process.env.PATH,HOME:target,MODEL_ID:'model',BRIEF:'two words',FAKE_TOKEN:'fake'}});
  assert.equal(result.status,0,result.stderr);
  assert.deepEqual(result.stdout.trimEnd().split('\n'),['exec','--ephemeral','--sandbox','read-only','-m','model','-c','model_reasoning_effort=high','-c','web_search="live"','two words']);
 }));
 
 test('orchestrator launcher passes medium execution and planning while preserving caller arguments',()=>fixture(target=>{
  const bin=join(target,'bin');mkdirSync(bin);
- const codex=join(bin,'codex');writeFileSync(codex,'#!/bin/sh\nprintf \'%s\\n\' "$@"\n');chmodSync(codex,0o755);
+ const codex=join(bin,'codex');writeFileSync(codex,'#!/bin/sh\n[ -z "${FAKE_TOKEN+x}" ] || echo inherited\nprintf \'%s\\n\' "$@"\n');chmodSync(codex,0o755);
  const result=spawnSync('sh',[join(root,'scripts/comins-orchestrator.sh'),'--help','two words'],{
-  encoding:'utf8',env:{...process.env,PATH:bin+':'+process.env.PATH},
+  encoding:'utf8',env:{PATH:bin+':'+process.env.PATH,HOME:target,FAKE_TOKEN:'fake'},
  });
  assert.equal(result.status,0,result.stderr);
  assert.deepEqual(result.stdout.trimEnd().split('\n'),['--model','gpt-6-astra','-c','model_reasoning_effort="medium"','-c','plan_mode_reasoning_effort="medium"','--help','two words']);

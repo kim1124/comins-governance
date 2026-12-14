@@ -39,14 +39,21 @@ role. Use read-only for research and review. Use live web search actively when
 research needs facts outside the repository:
 
 ```sh
-codex exec --ephemeral --sandbox read-only -m "$MODEL_ID" \
+env -i PATH="$PATH" HOME="$HOME" TMPDIR="${TMPDIR:-/tmp}" \
+  codex exec --ephemeral --sandbox read-only -m "$MODEL_ID" \
   -c model_reasoning_effort=high -c 'web_search="live"' "$BRIEF" </dev/null
 ```
+
+Codex inherits its parent environment, and the Claude Code shell holds session
+tokens, an email address and account IDs. Keep `env -i` or an equivalent
+allow-list wrapper on every call, including `workspace-write` ones, and add only
+the variable names a task needs.
 
 For documentation and other delegated edits, use `--sandbox workspace-write`
 with Sol and `model_reasoning_effort=medium`, name the owned paths, and inspect
 the resulting diff before accepting it. Do not bypass approvals or the sandbox,
-and never pass secrets, credentials or personal data in a brief or search.
+and never pass secrets, credentials or personal data in a brief, search,
+environment variable, log or attached file.
 
 For cross-verification, Claude and Codex first reach their findings
 independently. Claude checks each Codex finding against the code, tests or cited
