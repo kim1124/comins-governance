@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added the pull request and CI baseline to the module checklist: one aggregate
+  required check, merge-base comparison, grouped monthly Dependabot updates and
+  shared GitHub Action pins.
 - Added concise public bug and feature Issue Form templates, a strict read-only
   Codex analysis schema, and a maintainer-gated GitHub comment workflow.
 - Added the `comins-request` skill for a concise copyable maintainer work brief.
