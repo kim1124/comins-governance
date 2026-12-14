@@ -2,8 +2,8 @@
 
 ## Purpose And Scope
 
-This policy is part of Comins Contract v1.14. It applies to a module after that
-repository separately adopts the Contract revision.
+This policy is part of the Comins Contract. The latest revision on Governance
+`main` applies to every Comins module.
 
 The check covers third-party packages, copied or modified code, generated
 material, fonts, icons, images, data, WASM, and other assets used by a module.

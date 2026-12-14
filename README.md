@@ -28,7 +28,7 @@ Read only the reference matching the task:
 
 From an approved module root, `$comins-reference` syncs managed guidance and
 config; module-owned content, product, CI, tests, and releases stay independent.
-Change common policy here first; adopt per module. Use `$comins-updatemd` to
+Modules read the latest Contract on `main`. Use `$comins-updatemd` to
 audit duplication, conflicts, stale routing, and measured instruction cost.
 
 ## Issue Intake

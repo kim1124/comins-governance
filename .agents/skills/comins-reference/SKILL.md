@@ -53,7 +53,8 @@ target is the independent module Git root. Read the live Governance
 
 ## Update
 
-1. Review the Contract version and relevant `CHANGELOG.md` entries.
+1. Review relevant `CHANGELOG.md` entries. Update also removes a pinned version;
+   only this approved update may proceed past an old version-mismatch stop.
 2. If the guidance block is valid and the config is absent or managed, run:
 
    ```bash
@@ -70,7 +71,7 @@ target is the independent module Git root. Read the live Governance
 - Parse `.codex/config.toml` and report the repository trust boundary.
 - Run the target's baseline only when the change also affects product behavior,
   runtime configuration, security, release, or a test contract. Guidance/model config alone uses instruction and config checks.
-- Report changed files, adopted Contract version, executed checks, and residual
+- Report changed files, source Governance commit, executed checks, and residual
   risks.
 
 ## Common mistakes
@@ -79,6 +80,6 @@ target is the independent module Git root. Read the live Governance
 - Do not invent scripts, package boundaries, or browser gates absent from the
   target repository.
 - Do not place module-specific commands inside the managed block.
-- Do not treat a Contract version string alone as proof that guidance is current.
+- Do not add a Contract version to module guidance or tests.
 - Do not replace an unmarked project config or claim that tracked config is active
   without repository trust.
