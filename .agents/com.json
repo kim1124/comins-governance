@@ -1,0 +1,5 @@
+{
+  "check": "git diff --check",
+  "e2e": null,
+  "spec_dir": "docs/specs"
+}
