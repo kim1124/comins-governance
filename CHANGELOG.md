@@ -12,6 +12,8 @@
 
 ## v1.14 - 2026-12-13 (local, unpublished)
 
+- Name new development branches `com-<feature>-<version>` for every agent,
+  replacing the Codex-only `codex-<short-feature-name>` rule.
 - After a feature or verification pull request merges, require a documentation
   follow-up without a separate request: README, guides in every language pair,
   API references, examples and changelog, limited to affected documents.
