@@ -9,6 +9,9 @@
 
 - Never store personal names, personal email addresses, local account paths, credentials, API keys, access tokens, secrets, or value-derived fingerprints except the exact legal text permitted below.
 - Never expose detector author, email, match, fingerprint, or sensitive path values in user-visible output.
+- Never pass a whole parent environment to an agent CLI; allow-list variable
+  names. Produce logs and test output meant for an agent the same way. Never print, log or assert on a whole environment:
+  a failed comparison prints every value.
 - Do not use `.gitleaksignore` or inline `gitleaks:allow` suppressions.
 - Do not implement custom parsers for Git objects, revisions, annotated tags, tar or PAX headers, checksums, provider tokens, or binary formats.
 

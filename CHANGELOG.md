@@ -10,6 +10,18 @@
 - Added the `comins-request` skill for a concise copyable maintainer work brief.
 - Contracts v1.13 and v1.14 and the role-selection policy are local and unpublished.
 
+## v1.15 - 2026-12-14 (local, unpublished)
+
+- Add a common document format: shared paths, languages, section order and
+  templates for next-version candidates, plans and worklogs. It applies to new
+  and rewritten documents; existing records stay where they are.
+- Run Codex with an allow-listed environment. The documented command inherited
+  every variable of the Claude Code shell, including a session token, an email
+  address and account IDs, although the policy already banned passing them.
+- Give `scripts/comins-orchestrator.sh` its own allow list, which also keeps the
+  terminal and SSH agent variables an interactive session needs. Ban printing or
+  asserting on a whole environment.
+
 ## v1.14 - 2026-12-13 (local, unpublished)
 
 - Stop pinning a Contract version in modules: they read the latest Contract on

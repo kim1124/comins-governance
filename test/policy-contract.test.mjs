@@ -155,7 +155,7 @@ test("requires affected documentation and its verification before development co
   assert.match(docs, /generated documents through their source and existing[\s\S]+generation\/sync commands/i);
   assertOrdered(docs, ["implementation checks", "update affected documents", "documentation checks", "report completion"]);
   assert.match(docs, /missing or failed required documentation updates or checks[\s\S]+block completion/i);
-  assert.match(docs, /Each module owns documentation paths, sources and commands/i);
+  assert.match(docs, /Modules own documentation sources and commands; new documents use the \[format\]\(docs\/document-format\.md\)/i);
   assert.match(docs, /Other repositories and external publication retain existing approval boundaries/i);
   assert.match(readme, /COMINS_CONTRACT\.md#documentation-and-completion/);
   assert.match(docs, /feature or verification pull request merges, start a documentation follow-up without a separate request/i);
@@ -273,7 +273,7 @@ test("requires a delivery-capable npm service identity at release boundaries", (
   assert.match(beforeRelease, /delivery-capable[^.\n]*service identity/i);
   assert.match(afterRelease, /exact-version[^.\n]*identity/i);
 
-  assert.match(contract, /^# Comins Contract v1\.14$/m);
+  assert.match(contract, /^# Comins Contract v1\.15$/m);
   assert.doesNotMatch(moduleAgents, /COMINS_NPM_PUBLIC_(?:NAME|EMAIL)/);
 });
 
@@ -330,4 +330,21 @@ test("retains release closure and incident boundaries", () => {
   assert.match(security, /stop the affected release/i);
   assert.match(security, /rotate/i);
   assert.match(security, /without public disclosure/i);
+});
+
+test("publishes one document format with candidate, plan and worklog templates", () => {
+  const format = readFileSync(join(root, "docs/document-format.md"), "utf8");
+  const template = (heading) => format.slice(format.indexOf(`${heading}\n`)).match(/```md\n([\s\S]+?)```/)?.[1] ?? "";
+  for (const path of ["docs/plans/<version>-candidates.md", "<spec_dir>/YYYY-MM-DD-topic/", "reports/YYYY-MM-DD-topic.md"])
+    assert.ok(format.includes(`\`${path}\``), path);
+  assertOrdered(template("## Next-version candidates"), ["조사일", "기준", "상태", "종류와 심각도", "문제", "근거", "영향 버전", "방향", "**완료 조건:**", "## 이후 버전", "## 제외하거나 보류한 항목", "## 확인하지 못한 것"]);
+  assertOrdered(template("## Implementation plan"), ["## 목적과 범위", "## 완료 조건", "## 작업 순서", "## 검증", "## 잔여 리스크"]);
+  assertOrdered(template("## Worklog"), ["작업일", "기준", "상태", "## 변경", "## 검증", "## 잔여 리스크"]);
+  assert.match(format, /Do not move or reformat existing records/);
+});
+
+test("bans passing or printing a whole environment", () => {
+  assert.match(sensitiveData, /Never pass a whole parent environment to an agent CLI; allow-list variable\s+names/);
+  assert.match(sensitiveData, /Produce logs and test output meant for an agent the same way/);
+  assert.match(sensitiveData, /Never print, log or assert on a whole environment/);
 });

@@ -13,6 +13,7 @@
 - For Codex issue analysis, configure the repository Actions secret `OPENAI_API_KEY`, create the `codex:analyze` label, and retain the read-only workflow permission boundary.
 - When a package boundary exists, commit the package-manager lockfile and use its immutable install mode in CI.
 - Add focused unit and build verification, plus a browser path for interaction, layout, keyboard, or rendering behavior.
+- Place and structure new documents by the [document format](docs/document-format.md).
 - Namespace public CSS classes and custom properties; document exported CSS and intentional side effects.
 
 ## Before First Commit
