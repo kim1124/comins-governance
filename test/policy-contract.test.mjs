@@ -115,12 +115,12 @@ test("keeps the management order and execution rules in the Contract only", () =
   assert.match(contract, /one\s+systematic root-cause analysis for that task/i);
   assert.match(contract, /regression test fails for the defect and passes with the\s+fix/i);
   assert.match(contract, /Do not restart either workflow after it passes/i);
-  assert.match(contract, /`codex-<short-feature-name>`/);
-  assert.match(contract, /append\s+`-2`, `-3`, and so on/i);
-  assert.match(contract, /Existing and provider-managed branches are exempt/i);
+  assert.match(contract, /`com-<feature>-<version>`/);
+  assert.match(contract, /Default and Dependabot branches are exempt/i);
+  assert.match(contract, /Ask before renaming a branch in use/i);
 
   for (const wrapper of [agents, moduleAgents, readme]) {
-    assert.doesNotMatch(wrapper, /`codex-<short-feature-name>`/);
+    assert.doesNotMatch(wrapper, /`com-<feature>-<version>`/);
     assert.doesNotMatch(wrapper, /same-commit evidence|retry does not restart/i);
     assert.doesNotMatch(wrapper, /Subagents? (?:are|require|only)/i);
     assert.doesNotMatch(wrapper, /General-purpose skills and historical plans/i);

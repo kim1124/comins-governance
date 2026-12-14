@@ -61,9 +61,9 @@ client or API limit.
 
 ## Change, Git, and Verification
 
-- Name new Codex development branches `codex-<short-feature-name>`; append
-  `-2`, `-3`, and so on for additional work under the same representative
-  feature. Existing and provider-managed branches are exempt.
+- Name new development branches `com-<feature>-<version>`, such as
+  `com-header-filter-0.2.6`; use the Contract version without a package.
+  Default and Dependabot branches are exempt. Ask before renaming a branch in use.
 - Write commit subjects and bodies in Korean; preserve code/API identifiers.
   Follow [commit message guidance](docs/commit-messages.md) when preparing a commit.
 - Run one final review or broad gate after the last meaningful change only when
