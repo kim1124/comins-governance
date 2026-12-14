@@ -24,6 +24,15 @@
 - Make Gitleaks required security CI and expose only constant, redacted failure output.
 - Classify dependency, lockfile, copied or generated code, asset, and bundle surfaces; add the repository license gate and fail closed until required evidence or scoped approval is complete.
 
+## Pull Request and CI Baseline
+
+- Require one aggregate `verify` check on the default branch, in addition to independent security checks such as `Sensitive data` and CodeQL. It runs with `always()` and fails when a selected job fails, is cancelled, or is skipped; only jobs outside the change scope may be skipped. A repository with one or two jobs may require them directly.
+- When branch protection is unavailable, merge only after every check on the latest pull request commit succeeds.
+- Compare a pull request from the merge base, not the recorded base commit, so a default branch that advances does not fail the check.
+- Group Dependabot minor and patch updates into one runtime and one development pull request per repository, monthly. Review major versions separately. Put a known incompatible version in `ignore` with its reason instead of leaving a failing pull request open.
+- Pin every GitHub Action to a full commit SHA with its version in a comment, and keep the same pin across Comins repositories.
+- Fix an intermittent test at its cause; do not raise its budget or rely on a rerun.
+
 ## Before First Public Release
 
 - Add the MIT `LICENSE`, applicable `THIRD_PARTY_NOTICES.md` and `THIRD_PARTY_LICENSES/` evidence, PVR, a repository-local `SECURITY.md`, and available dependency and secret-scanning alerts.
