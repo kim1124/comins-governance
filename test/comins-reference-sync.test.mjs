@@ -13,10 +13,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test, { afterEach } from "node:test";
 import { fileURLToPath } from "node:url";
+import { governanceFixture } from "./helpers/governance-source.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
+const source = governanceFixture(root);
 const script = join(
-  root,
+  source.checkout,
   ".agents",
   "skills",
   "comins-reference",
@@ -62,8 +64,8 @@ function canonicalConfigBlock() {
   return template.slice(start, end + configEnd.length);
 }
 
-function run(operation, target) {
-  return spawnSync(process.execPath, [script, operation, "--target", target], {
+function run(operation, target, ...args) {
+  return spawnSync(process.execPath, [script, operation, "--target", target, ...args], {
     cwd: root,
     encoding: "utf8",
   });
@@ -325,4 +327,46 @@ test("refuses a symlinked .codex directory without changing external contents", 
   assert.equal(result.stderr, "comins-reference: failed\n");
   assert.equal(readFileSync(agentsPath, "utf8"), originalAgents);
   assert.equal(readFileSync(externalConfig, "utf8"), originalConfig);
+});
+
+test("one reviewed main revision supplies guidance, config and roles before any write", () => {
+  const target = createRepository();
+  const agents = join(target, "AGENTS.md");
+  const before = canonicalBlock().replace("# Comins Module", "# Previous Module");
+  writeFileSync(agents, before);
+  const reviewed = source.advance("docs/agent-handoff.md", "Reviewed content\n");
+  const latest = source.advance("docs/agent-handoff.md", "Changed content\n");
+  const update = (sha) => run("update", target, "--expected-main", sha, "--with-roles");
+  assert.equal(update(reviewed).status, 1);
+  assert.equal(readFileSync(agents, "utf8"), before);
+  assert.equal(existsSync(join(target, ".codex")), false);
+  const role = join(target, ".codex/agent-handoff.md");
+  mkdirSync(dirname(role));
+  writeFileSync(role, "Unreviewed local content\n");
+  assert.equal(update(latest).status, 1);
+  assert.equal(readFileSync(agents, "utf8"), before);
+  assert.equal(existsSync(join(target, ".codex/config.toml")), false);
+  assert.equal(readFileSync(role, "utf8"), "Unreviewed local content\n");
+  rmSync(role);
+  assert.equal(update(latest).status, 0);
+  assert.equal(readFileSync(agents, "utf8"), canonicalBlock());
+  assert.equal(readFileSync(role, "utf8"), "Changed content\n");
+  const receipt = JSON.parse(readFileSync(join(target, ".codex/comins-role-installation.json"), "utf8"));
+  assert.equal(receipt.sourceRevision, latest);
+});
+
+test("uses the latest main template even with a dirty local copy and fails closed offline", () => {
+  const path = "templates/module/AGENTS.template.md";
+  const template = readFileSync(templatePath, "utf8");
+  const latest = template.replace("# Comins Module", "# Latest Module");
+  writeFileSync(join(source.checkout, path), template.replace("# Comins Module", "# Local Module"));
+  source.advance(path, latest);
+  const target = createRepository();
+  assert.equal(run("init", target).status, 0);
+  assert.equal(readFileSync(join(target, "AGENTS.md"), "utf8"), latest);
+  source.disconnect();
+  const other = createRepository();
+  assert.equal(run("init", other).status, 1);
+  assert.equal(existsSync(join(other, "AGENTS.md")), false);
+  assert.equal(existsSync(join(other, ".codex")), false);
 });

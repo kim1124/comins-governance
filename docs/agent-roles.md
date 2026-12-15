@@ -2,7 +2,7 @@
 
 Use this guide only when selecting a task model or delegated role. Governance
 owns this source; adopted checkouts carry its identical `.codex/agent-roles.md`
-copy. This role profile revision is local and unpublished (v1.14).
+copy. The current Contract comes from Governance `main`.
 
 Claude Opus is the main agent. It owns scope, decisions, implementation and the
 final report, and directs Codex CLI for cross-verification, documentation and
@@ -110,8 +110,9 @@ node scripts/sync-agent-roles.mjs --target <module-root>
 ```
 
 Existing conflicting role files require a reviewed migration rather than silent
-overwrite. Installation preserves unrelated agents and records source version,
-revision, checkout source state and content digests. Project role copies
+overwrite. Installation preserves unrelated agents and records the source
+commit and content digests. These identify installed files and never select
+the current Contract. Project role copies
 allow each adopted Comins checkout to resolve this policy independently of
 personal defaults. Personal `comins_` copies can be synchronized separately;
 other personal agents and global base configuration remain outside this policy.
@@ -125,6 +126,6 @@ already-running chats.
 Checked 2026-10-13 against OpenAI's [model guidance](https://developers.openai.com/api/docs/guides/latest-model),
 [reasoning effort](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort)
 and [subagent configuration](https://learn.chatgpt.com/docs/agent-configuration/subagents#custom-agents).
-The v1.14 assignments follow the maintainer's 2026-12-13 direction and replace
-the v1.13 effort adjustments. These assignments are operational choices,
+The assignments follow the maintainer's 2026-12-13 direction.
+These assignments are operational choices,
 not measured Comins model rankings or verified quality/latency improvements.

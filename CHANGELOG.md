@@ -8,7 +8,16 @@
 - Added concise public bug and feature Issue Form templates, a strict read-only
   Codex analysis schema, and a maintainer-gated GitHub comment workflow.
 - Added the `comins-request` skill for a concise copyable maintainer work brief.
-- Contracts v1.13 and v1.14 and the role-selection policy are local and unpublished.
+
+## 2026-12-15
+
+- Resolve the Contract, managed templates and role sources from Governance
+  `main`. Track changes by commit. Earlier version labels below are historical.
+  Installations record the exact source commit and file hashes.
+- Require automatic documentation updates and checks after the final
+  implementation passes all required checks. Prepare product documentation
+  and Website demos before npm packaging. Check the release artifact against
+  the final documents and publish Website updates after the npm release.
 
 ## v1.16 - 2026-12-15 (local, unpublished)
 

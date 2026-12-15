@@ -6,8 +6,11 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { governanceFixture } from './helpers/governance-source.mjs';
+
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
-const script=join(root,'scripts/sync-agent-roles.mjs');
+const source = governanceFixture(root);
+const script=join(source.checkout,'scripts/sync-agent-roles.mjs');
 const expected={comins_orchestrator:['gpt-6-astra','medium'],comins_planner:['gpt-6.2-sol','high'],comins_architect:['gpt-6-astra','high'],comins_explorer:['gpt-6.2-sol','high'],comins_worker:['gpt-6.2-sol','medium'],comins_debugger:['gpt-6-astra','high'],comins_verifier:['gpt-6.2-sol','medium'],comins_reviewer:['gpt-6.2-sol','high'],comins_integrator:['gpt-6-astra','high'],comins_operator:['gpt-6.2-sol','medium']};
 function fixture(fn){const path=mkdtempSync(join(tmpdir(),'comins-roles-'));try{execFileSync('git',['init','--quiet',path],{stdio:'ignore'});fn(path)}finally{rmSync(path,{recursive:true,force:true})}}
 function run(target,...args){return spawnSync(process.execPath,[script,'--target',target,...args],{encoding:'utf8'});}
@@ -28,7 +31,10 @@ test('installs idempotent project roles and receipts without touching unrelated 
  const dir=join(target,'.codex/agents');mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'user.toml'),'# unrelated\n');
  assert.equal(run(target).status,0);
  const receiptPath=join(target,'.codex/comins-role-installation.json'),first=readFileSync(receiptPath,'utf8'),receipt=JSON.parse(first);
- assert.equal(receipt.contractVersion,readFileSync(join(root,'COMINS_CONTRACT.md'),'utf8').match(/^# Comins Contract (v\d+\.\d+)$/m)[1]);assert.equal(receipt.sourceState,'checkout-profile');assert.equal(receipt.files.length,12);
+ assert.equal(receipt.schemaVersion, 2);
+ assert.ok(!Object.hasOwn(receipt, 'contractVersion'));
+ assert.equal(receipt.sourceState, 'origin/main');
+ assert.equal(receipt.files.length, 12);
  for(const file of receipt.files)assert.equal(createHash('sha256').update(readFileSync(join(target,file.file))).digest('hex'),file.sha256);
  assert.equal(run(target).status,0);assert.equal(readFileSync(receiptPath,'utf8'),first);assert.equal(readFileSync(join(dir,'user.toml'),'utf8'),'# unrelated\n');
 }));
@@ -44,12 +50,22 @@ test('role guide copies, installed hashes and documented model assignments agree
  }
  assert.doesNotMatch(guide,/\b(?:Sol|Astra|Opus) \d|\bgpt-\d[\w.]*-(?:sol|astra)\b/i);
  const receipt=JSON.parse(readFileSync(join(root,'.codex/comins-role-installation.json'),'utf8'));
- assert.match(receipt.contractVersion,/^v\d+\.\d+$/);
+ assert.ok(!Object.hasOwn(receipt, 'contractVersion'));
+ assert.match(receipt.sourceRevision, /^[0-9a-f]{40}$/);
  assert.equal(receipt.sourceState,'checkout-profile');
  assert.deepEqual(receipt.files.map(f=>f.file).sort(),[
   ...Object.keys(expected).map(name=>`.codex/agents/${name}.toml`),'.codex/agent-roles.md','.codex/agent-handoff.md',
  ].sort());
- for(const file of receipt.files)assert.equal(createHash('sha256').update(readFileSync(join(root,file.file))).digest('hex'),file.sha256);
+ const shallow = execFileSync('git', ['-C', root, 'rev-parse', '--is-shallow-repository'], { encoding: 'utf8' }).trim() === 'true';
+ for (const file of receipt.files) {
+  const installed = readFileSync(join(root, file.file));
+  assert.equal(createHash('sha256').update(installed).digest('hex'), file.sha256);
+  if (!shallow) {
+   const path = file.file.replace(/^\.codex\/agent-/, 'docs/agent-');
+   const original = execFileSync('git', ['-C', root, 'show', receipt.sourceRevision + ':' + path]);
+   assert.deepEqual(installed, original);
+  }
+ }
 });
 
 test('Claude leads and directs Codex for cross-verification and delegated work',()=>{
@@ -97,4 +113,29 @@ test('refuses unreviewed or locally drifted roles before partially installing ot
 test('rejects symlinked destinations and non-root targets without writing through them',()=>fixture(target=>{
  const outside=mkdtempSync(join(tmpdir(),'comins-roles-outside-'));
  try{mkdirSync(join(target,'.codex'));symlinkSync(outside,join(target,'.codex/agents'),'dir');assert.equal(run(target,'--reviewed-migration').status,1);assert.deepEqual(readdirSync(outside),[]);mkdirSync(join(target,'nested'));assert.equal(run(join(target,'nested')).status,1);assert.equal(existsSync(join(target,'nested/.codex')),false)}finally{rmSync(outside,{recursive:true,force:true})}
+}));
+
+test('records the exact main revision, ignores local labels and preserves installs on fetch failure', () => fixture(target => {
+ const path = 'docs/agent-roles.md';
+ const latest = readFileSync(join(root, path), 'utf8') + '\nLatest main.\n';
+ writeFileSync(join(source.checkout, path), 'Local draft');
+ writeFileSync(join(source.checkout, 'COMINS_CONTRACT.md'), '# Comins Contract v999.0\n');
+ const revision = source.advance(path, latest);
+ assert.equal(run(target).status, 0);
+ const receiptPath = join(target, '.codex/comins-role-installation.json');
+ const receipt = JSON.parse(readFileSync(receiptPath, 'utf8'));
+ assert.equal(receipt.sourceRevision, revision);
+ assert.equal(readFileSync(join(target, '.codex/agent-roles.md'), 'utf8'), latest);
+ for (const entry of receipt.files) {
+  const original = entry.file.replace(/^\.codex\/agent-/, 'docs/agent-');
+  const blob = execFileSync('git', ['-C', source.checkout, 'show', revision + ':' + original]);
+  assert.equal(createHash('sha256').update(blob).digest('hex'), entry.sha256);
+ }
+ const legacy = JSON.stringify({ ...receipt, schemaVersion: 1, contractVersion: 'v1.0' });
+ writeFileSync(receiptPath, legacy);
+ assert.equal(run(target).status, 0);
+ assert.deepEqual(JSON.parse(readFileSync(receiptPath, 'utf8')), receipt);
+ source.disconnect();
+ assert.equal(run(target).status, 1);
+ assert.deepEqual(JSON.parse(readFileSync(receiptPath, 'utf8')), receipt);
 }));

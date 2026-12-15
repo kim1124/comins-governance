@@ -1,8 +1,7 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "source": "comins-governance",
-  "contractVersion": "v1.15",
-  "sourceRevision": "ef54aa73b3878c8833ea577f96005bd4aafddc00",
+  "sourceRevision": "132a617a32da40e1b7a9848fc51cea9d33cce502",
   "sourceState": "checkout-profile",
   "files": [
     {
@@ -47,7 +46,7 @@
     },
     {
       "file": ".codex/agent-roles.md",
-      "sha256": "1c0a761ae6827b018408a9c13e8ebb47fd4f12de69b4330d5cd6d9d2cf99542c"
+      "sha256": "1ca266840c40f1144de22e867144f734af3220622c4e03540cd90b2db85a2bf5"
     },
     {
       "file": ".codex/agent-handoff.md",

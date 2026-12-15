@@ -21,6 +21,10 @@ test("defines the focused Comins guidance initialization and update triggers", (
 test("routes initialization and marked updates through the deterministic helper", () => {
   assert.match(skill, /scripts\/sync-guidance\.mjs init --target/);
   assert.match(skill, /scripts\/sync-guidance\.mjs update --target/);
+  assert.ok(skill.includes("git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main"));
+  assert.match(skill, /git show <sha>:<path>/);
+  assert.match(skill, /--expected-main <sha> --with-roles/);
+  assert.doesNotMatch(skill, /version-mismatch stop/);
   assert.match(skill, /COMINS_CONTRACT\.md/);
   assert.match(skill, /CHANGELOG\.md/);
   assert.match(skill, /templates\/module\/AGENTS\.template\.md/);

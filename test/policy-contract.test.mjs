@@ -43,10 +43,9 @@ const readme = readPolicy("README.md");
 test("keeps one current Contract and managed module block", () => {
   const start = "<!-- comins-reference:managed-start -->";
   const end = "<!-- comins-reference:managed-end -->";
-  const contractVersion = contract.match(/^# Comins Contract (v\d+\.\d+)$/m)?.[1];
-
-  assert.ok(contractVersion);
-  assert.ok(changelog.includes(`\n## ${contractVersion} - `));
+  assert.match(contract, /^# Comins Contract\n/);
+  assert.match(contract, /freshly fetched `origin\/main`/);
+  assert.match(changelog, /^## \d{4}-\d{2}-\d{2}$/m);
   assert.doesNotMatch(moduleAgents, /\bv\d+\.\d+/);
   assert.match(contract, /never pin its\s+version/);
   assert.equal(moduleAgents.split(start).length - 1, 1);
@@ -154,15 +153,29 @@ test("requires affected documentation and its verification before development co
   assert.match(docs, /Do not describe unimplemented, unverified or unpublished changes as supported or released/i);
   assert.match(docs, /generated documents through their source and existing[\s\S]+generation\/sync commands/i);
   assertOrdered(docs, [
-    "implementation checks pass",
+    "all required implementation checks pass",
     "automatically invoke `$com-docs-sync`",
+    "After the last fix, recheck affected behavior and update its documentation",
     "Update only affected documents without a separate request",
     "documentation checks",
     "report completion",
   ]);
   const skill = ".agents/skills/com-docs-sync";
   assert.ok(docs.includes(`(${skill}/SKILL.md)`));
-  assert.match(readPolicy(`${skill}/SKILL.md`), /^name: com-docs-sync$/m);
+  const instructions = readPolicy(`${skill}/SKILL.md`);
+  assert.match(instructions, /^name: com-docs-sync$/m);
+  assert.match(instructions, /필수 검증을 모두 통과하면.*별도 요청 없이.*갱신.*검증/);
+  assert.match(instructions, /마지막 수정.*재검증.*문서를 다시 대조/);
+  assert.match(instructions, /통합 검증.*문서.*먼저.*통합 검증/);
+  assertOrdered(instructions, [
+    "Website의 한영 문서와 실행 예제",
+    "배포용 패키지를 만들기 전에 문서 갱신과 검증을 끝낸다",
+    "스테이징 또는 직접 게시 전에",
+    "실제 배포 파일",
+    "최종 문서와 대조한다",
+    "제품 게시 후에는 정확한 게시 버전",
+  ]);
+  assert.match(instructions, /모듈 원본.*다시 패키징/);
   assert.match(readPolicy(`${skill}/agents/openai.yaml`), /^policy:\n  allow_implicit_invocation: true$/m);
   assert.match(docs, /all product documentation.*product guides.*Comins Website/i);
   assert.match(docs, /missing or failed required documentation updates or checks[\s\S]+block completion/i);
@@ -172,7 +185,10 @@ test("requires affected documentation and its verification before development co
   assert.match(docs, /feature or verification pull request merges, start a documentation follow-up without a separate request/i);
   assert.match(docs, /authorizes only a new documentation branch push and pull request/i);
   assert.match(docs, /merging, deployment and publication keep their approval boundaries/i);
-  assert.match(docs, /Website documents follow published packages/i);
+  assertOrdered(docs, [
+    "Prepare Website guides and demos before packaging",
+    "Public Website documents follow published packages",
+  ]);
   for (const wrapper of [agents, moduleAgents, readme]) {
     assert.doesNotMatch(wrapper, /only affected documents without a separate request/i);
   }
@@ -284,7 +300,6 @@ test("requires a delivery-capable npm service identity at release boundaries", (
   assert.match(beforeRelease, /delivery-capable[^.\n]*service identity/i);
   assert.match(afterRelease, /exact-version[^.\n]*identity/i);
 
-  assert.match(contract, /^# Comins Contract v1\.16$/m);
   assert.doesNotMatch(moduleAgents, /COMINS_NPM_PUBLIC_(?:NAME|EMAIL)/);
 });
 
