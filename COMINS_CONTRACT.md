@@ -1,4 +1,4 @@
-# Comins Contract v1.15
+# Comins Contract v1.16
 
 ## Authority and Scope
 
@@ -84,27 +84,29 @@ client or API limit.
 
 ## Documentation and Completion
 
-- For a development change, assess README, API references, examples and changelog
-  impact; update only affected documents without a separate request. With no
-  documentation impact, report the reason instead of changing files.
-- Document verified implementation and its limits. Do not describe unimplemented,
+- After implementation checks pass for a development change, automatically
+  invoke `$com-docs-sync`. If undiscovered, follow
+  [the skill](.agents/skills/com-docs-sync/SKILL.md) here.
+  Assess all product documentation, including README, API references, examples
+  and changelog, all localized product guides and the Comins Website.
+  With no documentation impact,
+  report the reason instead of changing files.
+- Document verified implementation and limits. Do not describe unimplemented,
   unverified or unpublished changes as supported or released.
 - Update generated documents through their source and existing generation/sync
   commands. Modules own documentation sources and commands; new documents use
   the [format](docs/document-format.md).
-- After implementation checks, update affected documents, run applicable
-  documentation checks, then report completion. Missing or failed required
-  documentation updates or checks block completion. Check changed executable
-  examples/configuration; reuse unaffected product evidence.
+- Update only affected documents without a separate request. Run applicable
+  documentation checks and test changed executable examples/configuration,
+  then report completion. Missing or failed required documentation updates or
+  checks block completion.
 - After a feature or verification pull request merges, start a documentation
-  follow-up without a separate request: compare the merged revision with the
-  module README, guides in every language pair, API references, examples and
-  changelog; update only affected documents and cite the pull request.
+  follow-up without a separate request. Repeat on the merged revision and cite the PR.
 - That follow-up authorizes only a new documentation branch push and pull
   request; merging, deployment and publication keep their approval boundaries.
-  Website documents follow published packages: after a release, sync module
-  sources through website commands. Feature work completes when that pull
-  request is open or no documentation impact is reported.
+  Website documents follow published packages. Sync module sources via website
+  commands after release. Post-merge completion requires an open documentation
+  PR or a no-impact report.
 - Other repositories and external publication retain existing approval boundaries.
 
 ## Common Module Boundaries

@@ -153,7 +153,18 @@ test("requires affected documentation and its verification before development co
   assert.match(docs, /verified implementation/i);
   assert.match(docs, /Do not describe unimplemented, unverified or unpublished changes as supported or released/i);
   assert.match(docs, /generated documents through their source and existing[\s\S]+generation\/sync commands/i);
-  assertOrdered(docs, ["implementation checks", "update affected documents", "documentation checks", "report completion"]);
+  assertOrdered(docs, [
+    "implementation checks pass",
+    "automatically invoke `$com-docs-sync`",
+    "Update only affected documents without a separate request",
+    "documentation checks",
+    "report completion",
+  ]);
+  const skill = ".agents/skills/com-docs-sync";
+  assert.ok(docs.includes(`(${skill}/SKILL.md)`));
+  assert.match(readPolicy(`${skill}/SKILL.md`), /^name: com-docs-sync$/m);
+  assert.match(readPolicy(`${skill}/agents/openai.yaml`), /^policy:\n  allow_implicit_invocation: true$/m);
+  assert.match(docs, /all product documentation.*product guides.*Comins Website/i);
   assert.match(docs, /missing or failed required documentation updates or checks[\s\S]+block completion/i);
   assert.match(docs, /Modules own documentation sources and commands; new documents use the \[format\]\(docs\/document-format\.md\)/i);
   assert.match(docs, /Other repositories and external publication retain existing approval boundaries/i);
@@ -273,7 +284,7 @@ test("requires a delivery-capable npm service identity at release boundaries", (
   assert.match(beforeRelease, /delivery-capable[^.\n]*service identity/i);
   assert.match(afterRelease, /exact-version[^.\n]*identity/i);
 
-  assert.match(contract, /^# Comins Contract v1\.15$/m);
+  assert.match(contract, /^# Comins Contract v1\.16$/m);
   assert.doesNotMatch(moduleAgents, /COMINS_NPM_PUBLIC_(?:NAME|EMAIL)/);
 });
 

@@ -10,6 +10,13 @@
 - Added the `comins-request` skill for a concise copyable maintainer work brief.
 - Contracts v1.13 and v1.14 and the role-selection policy are local and unpublished.
 
+## v1.16 - 2026-12-15 (local, unpublished)
+
+- Automatically invoke `$com-docs-sync` after implementation checks pass.
+  Review all product documentation, including multilingual guides and the
+  Comins Website, and verify affected documents before reporting completion.
+  Public website guides continue to follow published packages.
+
 ## v1.15 - 2026-12-14 (local, unpublished)
 
 - Add a common document format: shared paths, languages, section order and
