@@ -1,0 +1,6 @@
+interface:
+  display_name: "Comins 문서 동기화"
+  short_description: "개발 검증 후 Comins Website와 모든 제품 문서를 대조하고 동기화"
+  default_prompt: "$com-docs-sync 검증된 변경을 기준으로 Comins Website를 포함한 모든 제품 문서를 점검하고 영향 문서를 동기화·검증해줘."
+policy:
+  allow_implicit_invocation: true
