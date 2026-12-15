@@ -1,4 +1,4 @@
-# Comins Contract v1.16
+# Comins Contract
 
 ## Authority and Scope
 
@@ -61,8 +61,8 @@ client or API limit.
 
 ## Change, Git, and Verification
 
-- Name new development branches `com-<feature>-<version>`, such as
-  `com-header-filter-0.2.6`; use the Contract version without a package.
+- Name new development branches `com-<feature>-<version>` for packages and
+  `com-<feature>` otherwise.
   Default and Dependabot branches are exempt. Ask before renaming a branch in use.
 - Write commit subjects and bodies in Korean; preserve code/API identifiers.
   Follow [commit message guidance](docs/commit-messages.md) when preparing a commit.
@@ -84,29 +84,27 @@ client or API limit.
 
 ## Documentation and Completion
 
-- After implementation checks pass for a development change, automatically
-  invoke `$com-docs-sync`. If undiscovered, follow
-  [the skill](.agents/skills/com-docs-sync/SKILL.md) here.
-  Assess all product documentation, including README, API references, examples
-  and changelog, all localized product guides and the Comins Website.
-  With no documentation impact,
-  report the reason instead of changing files.
+- For each development change, when all required implementation checks pass,
+  automatically invoke `$com-docs-sync` ([fallback](.agents/skills/com-docs-sync/SKILL.md)).
+  After the last fix, recheck affected behavior and update its documentation.
+  Review all product documentation (README, API references, examples
+  and changelog, localized product guides and the Comins Website).
+  With no documentation impact, report the reason instead of changing files.
 - Document verified implementation and limits. Do not describe unimplemented,
   unverified or unpublished changes as supported or released.
 - Update generated documents through their source and existing generation/sync
   commands. Modules own documentation sources and commands; new documents use
   the [format](docs/document-format.md).
-- Update only affected documents without a separate request. Run applicable
-  documentation checks and test changed executable examples/configuration,
-  then report completion. Missing or failed required documentation updates or
-  checks block completion.
+- Update only affected documents without a separate request. Run documentation
+  checks and test changed examples/configuration, then report completion.
+  Missing or failed required documentation updates or checks block completion.
 - After a feature or verification pull request merges, start a documentation
-  follow-up without a separate request. Repeat on the merged revision and cite the PR.
-- That follow-up authorizes only a new documentation branch push and pull
+  follow-up without a separate request. Check the merge and cite the PR.
+  This authorizes only a new documentation branch push and pull
   request; merging, deployment and publication keep their approval boundaries.
-  Website documents follow published packages. Sync module sources via website
-  commands after release. Post-merge completion requires an open documentation
-  PR or a no-impact report.
+  Require an open docs PR or a no-impact report.
+- Prepare Website guides and demos before packaging. Public Website documents
+  follow published packages. Run Website sync after release.
 - Other repositories and external publication retain existing approval boundaries.
 
 ## Common Module Boundaries
@@ -123,9 +121,9 @@ client or API limit.
 
 ## Adoption and Records
 
-- Modules read the latest Contract on Governance `main` and never pin its
-  version. A merge applies to every module at once; review its module impact
-  and record behavior changes in `CHANGELOG.md`.
+- Read the latest Contract on Governance `main` and never pin its version.
+  Use freshly fetched `origin/main`. Record the commit, not a version label.
+  Review all modules before merging and log changes in `CHANGELOG.md`.
 - Unmerged revisions do not apply to modules. Managed guidance, config and role
   copies still sync through separate module changes.
 - Only meaningful behavior, API, configuration, security, release, or

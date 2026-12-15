@@ -29,10 +29,12 @@ performance, and verification guidance outside the managed blocks.
 | One guidance block exists; config is absent or managed | Update |
 | Either existing surface lacks valid markers | Reviewed migration |
 
-Resolve `<skill-root>` as the directory containing this `SKILL.md`. Confirm the
-target is the independent module Git root. Read the live Governance
-`COMINS_CONTRACT.md`, `CHANGELOG.md`, `templates/module/AGENTS.template.md`, and
-`templates/module/.codex/config.toml`; do not copy policy text into the skill.
+Verify the module Git root. Use this directory as `<skill-root>`.
+In Governance, run `git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main`
+and save `git rev-parse refs/remotes/origin/main` as `<sha>`. Read `COMINS_CONTRACT.md`, `CHANGELOG.md`,
+`templates/module/AGENTS.template.md` and `templates/module/.codex/config.toml`
+using `git show <sha>:<path>`. Stop on failure. Recheck if main advances.
+Ignore local drafts, historical labels and installation receipts for policy selection.
 
 ## Initialize
 
@@ -42,7 +44,7 @@ target is the independent module Git root. Read the live Governance
 2. Run:
 
    ```bash
-   node <skill-root>/scripts/sync-guidance.mjs init --target <repo-root>
+   node <skill-root>/scripts/sync-guidance.mjs init --target <repo-root> --expected-main <sha>
    ```
 
 3. Append a `## Module Guidance` section for verified module purpose, public API
@@ -53,17 +55,15 @@ target is the independent module Git root. Read the live Governance
 
 ## Update
 
-1. Review relevant `CHANGELOG.md` entries. Update also removes a pinned version;
-   only this approved update may proceed past an old version-mismatch stop.
+1. Review relevant changes. Update removes legacy version markers.
 2. If the guidance block is valid and the config is absent or managed, run:
 
    ```bash
-   node <skill-root>/scripts/sync-guidance.mjs update --target <repo-root>
+   node <skill-root>/scripts/sync-guidance.mjs update --target <repo-root> --expected-main <sha> --with-roles
    ```
 
-3. Review both diffs against the preflight boundaries.
-4. Install roles with `node <governance-root>/scripts/sync-agent-roles.mjs --target <repo-root>`;
-   use `--reviewed-migration` only after inspecting conflicting copies.
+3. Review all diffs. Omit `--with-roles` for guidance/config only.
+   Resolve conflicting role copies separately after review.
 
 ## Verify and report
 
@@ -77,9 +77,8 @@ target is the independent module Git root. Read the live Governance
 ## Common mistakes
 
 - Do not use another module's `AGENTS.md` as the common source.
-- Do not invent scripts, package boundaries, or browser gates absent from the
-  target repository.
-- Do not place module-specific commands inside the managed block.
+- Use only verified module scripts and boundaries.
+- Keep module commands outside managed blocks.
 - Do not add a Contract version to module guidance or tests.
 - Do not replace an unmarked project config or claim that tracked config is active
   without repository trust.

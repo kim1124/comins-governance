@@ -8,8 +8,9 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { latestGovernance } from "../../../../scripts/governance-source.mjs";
+import { planRoleWrites } from "../../../../scripts/role-installation.mjs";
 
 const FAILURE = "comins-reference: failed\n";
 const AGENTS_START_PATTERN = /<!-- comins-reference:managed-start(?: contract=v[^\s]+)? -->/g;
@@ -26,15 +27,6 @@ function repositoryRoot(target) {
   ).trim();
   if (realpathSync(root) !== resolvedTarget) throw new Error("target is not root");
   return resolvedTarget;
-}
-
-function governanceRoot() {
-  const scriptPath = realpathSync(fileURLToPath(import.meta.url));
-  const root = resolve(dirname(scriptPath), "../../../..");
-  if (!existsSync(join(root, "COMINS_CONTRACT.md"))) {
-    throw new Error("governance source missing");
-  }
-  return root;
 }
 
 function isStandaloneLine(content, index, length) {
@@ -95,19 +87,24 @@ function preflightTargetPaths(agentsPath, configPath) {
 }
 
 function parseArguments(args) {
-  if (args.length !== 3 || args[1] !== "--target") {
+  const [operation, flag, target, ...options] = args;
+  if (!["init", "update"].includes(operation) || flag !== "--target" || !target) {
     throw new Error("invalid arguments");
   }
-  if (args[0] !== "init" && args[0] !== "update") {
-    throw new Error("invalid operation");
+  if (!options.length) return { operation, target };
+  const [expected, revision, roles] = options;
+  if (expected !== "--expected-main" || !/^[0-9a-f]{40}$/.test(revision)
+    || options.length > 3 || (options.length === 3 && roles !== "--with-roles")) {
+    throw new Error("invalid options");
   }
-  return { operation: args[0], target: args[2] };
+  return { operation, target, revision, withRoles: roles === "--with-roles" };
 }
 
 function applyWrites(writes) {
   const applied = [];
   try {
     for (const write of writes) {
+      if (write.original === write.content) continue;
       mkdirSync(dirname(write.path), { recursive: true });
       writeFileSync(write.path, write.content, {
         encoding: "utf8",
@@ -125,17 +122,12 @@ function applyWrites(writes) {
 }
 
 try {
-  const { operation, target } = parseArguments(process.argv.slice(2));
+  const { operation, target, revision, withRoles } = parseArguments(process.argv.slice(2));
   const targetRoot = repositoryRoot(target);
-  const sourceRoot = governanceRoot();
-  const agentsTemplate = readFileSync(
-    join(sourceRoot, "templates", "module", "AGENTS.template.md"),
-    "utf8",
-  );
-  const configTemplate = readFileSync(
-    join(sourceRoot, "templates", "module", ".codex", "config.toml"),
-    "utf8",
-  );
+  const source = latestGovernance();
+  if (revision && revision !== source.revision) throw new Error("main changed during review");
+  const agentsTemplate = source.read("templates/module/AGENTS.template.md");
+  const configTemplate = source.read("templates/module/.codex/config.toml");
   const canonicalAgents = managedBlock(
     agentsTemplate,
     AGENTS_START_PATTERN,
@@ -178,10 +170,12 @@ try {
         );
   }
 
+  const roleWrites = withRoles ? planRoleWrites(targetRoot, source).writes : [];
   preflightTargetPaths(agentsPath, configPath);
   applyWrites([
     { content: agentsContent, original: agentsOriginal, path: agentsPath },
     { content: configContent, original: configOriginal, path: configPath },
+    ...roleWrites,
   ]);
   process.stdout.write(`comins-reference: ${operation === "init" ? "initialized" : "updated"}\n`);
 } catch {
