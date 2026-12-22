@@ -10,9 +10,13 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { latestGovernance } from "../../../../scripts/governance-source.mjs";
-import { planRoleWrites } from "../../../../scripts/role-installation.mjs";
 
 const FAILURE = "comins-reference: failed\n";
+const ROLES_REMOVED = "comins-reference: --with-roles was removed; rerun without it\n";
+const TABLE_CHANGED = "comins-reference: keys after the managed config block would change table; move them first\n";
+const RETIRED_ROLES = ["architect", "debugger", "explorer", "integrator", "operator",
+  "orchestrator", "planner", "reviewer", "verifier", "worker"];
+const RETIRED_ROLE_FILES = ["agent-handoff.md", "agent-roles.md", "comins-role-installation.json"];
 const AGENTS_START_PATTERN = /<!-- comins-reference:managed-start(?: contract=v[^\s]+)? -->/g;
 const AGENTS_END_PATTERN = /<!-- comins-reference:managed-end -->/g;
 const CONFIG_START_PATTERN = /# comins-reference:managed-start/g;
@@ -88,16 +92,51 @@ function preflightTargetPaths(agentsPath, configPath) {
 
 function parseArguments(args) {
   const [operation, flag, target, ...options] = args;
-  if (!["init", "update"].includes(operation) || flag !== "--target" || !target) {
+  if (!["init", "update"].includes(operation) || flag !== "--target"
+    || !target || target.startsWith("--")) {
     throw new Error("invalid arguments");
   }
+  if (options.includes("--with-roles")) throw new Error(ROLES_REMOVED);
   if (!options.length) return { operation, target };
-  const [expected, revision, roles] = options;
+  const [expected, revision] = options;
   if (expected !== "--expected-main" || !/^[0-9a-f]{40}$/.test(revision)
-    || options.length > 3 || (options.length === 3 && roles !== "--with-roles")) {
+    || options.length !== 2) {
     throw new Error("invalid options");
   }
-  return { operation, target, revision, withRoles: roles === "--with-roles" };
+  return { operation, target, revision };
+}
+
+// Report only names Governance shipped, never follow links and never delete:
+// a retired file may hold module edits, and listing must not block the update.
+function retiredRoleFiles(codexPath) {
+  const metadata = (path) => lstatSync(path, { throwIfNoEntry: false });
+  const present = (names) => names.filter((name) => metadata(join(codexPath, name)))
+    .map((name) => `.codex/${name}`);
+  let roles = [];
+  let unchecked = false;
+  try {
+    const agents = metadata(join(codexPath, "agents"));
+    if (agents?.isDirectory()) roles = present(RETIRED_ROLES.map((name) => `agents/comins_${name}.toml`));
+    else unchecked = Boolean(agents);
+  } catch {
+    unchecked = true;
+  }
+  return { files: [...roles, ...present(RETIRED_ROLE_FILES)], unchecked };
+}
+
+function lastTable(block) {
+  return block.split("\n").map((line) => line.trim())
+    .filter((line) => line.startsWith("[")).at(-1) ?? null;
+}
+
+// TOML comments do not close a table, so keys after the managed block belong to
+// its last table. Refuse to move them silently when that table changes.
+function assertTableOwnership(content, canonical) {
+  const managed = managedBlock(content, CONFIG_START_PATTERN, CONFIG_END_PATTERN);
+  if (lastTable(managed.value) === lastTable(canonical)) return;
+  const next = content.slice(managed.end).split("\n").map((line) => line.trim())
+    .find((line) => line && !line.startsWith("#"));
+  if (next && !next.startsWith("[")) throw new Error(TABLE_CHANGED);
 }
 
 function applyWrites(writes) {
@@ -122,7 +161,7 @@ function applyWrites(writes) {
 }
 
 try {
-  const { operation, target, revision, withRoles } = parseArguments(process.argv.slice(2));
+  const { operation, target, revision } = parseArguments(process.argv.slice(2));
   const targetRoot = repositoryRoot(target);
   const source = latestGovernance();
   if (revision && revision !== source.revision) throw new Error("main changed during review");
@@ -160,6 +199,7 @@ try {
       AGENTS_START_PATTERN,
       AGENTS_END_PATTERN,
     );
+    if (configOriginal !== null) assertTableOwnership(configOriginal, canonicalConfig);
     configContent = configOriginal === null
       ? `${canonicalConfig}\n`
       : replaceManaged(
@@ -170,15 +210,20 @@ try {
         );
   }
 
-  const roleWrites = withRoles ? planRoleWrites(targetRoot, source).writes : [];
+  const retired = retiredRoleFiles(dirname(configPath));
   preflightTargetPaths(agentsPath, configPath);
   applyWrites([
     { content: agentsContent, original: agentsOriginal, path: agentsPath },
     { content: configContent, original: configOriginal, path: configPath },
-    ...roleWrites,
   ]);
   process.stdout.write(`comins-reference: ${operation === "init" ? "initialized" : "updated"}\n`);
-} catch {
-  process.stderr.write(FAILURE);
+  if (retired.unchecked) {
+    process.stderr.write("comins-reference: could not check .codex/agents for retired role files\n");
+  }
+  if (retired.files.length) {
+    process.stderr.write(`comins-reference: review retired role files:\n${retired.files.map((path) => `- ${path}\n`).join("")}`);
+  }
+} catch (error) {
+  process.stderr.write([ROLES_REMOVED, TABLE_CHANGED].includes(error?.message) ? error.message : FAILURE);
   process.exitCode = 1;
 }

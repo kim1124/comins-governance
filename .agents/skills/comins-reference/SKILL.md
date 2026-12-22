@@ -50,8 +50,7 @@ Ignore local drafts, historical labels and installation receipts for policy sele
 3. Append a `## Module Guidance` section for verified module purpose, public API
    boundaries, directory ownership, and actual validation commands. Do not edit
    the managed block.
-4. Report that project model settings apply only when Codex has repository trust;
-   file presence alone does not prove the effective runtime configuration.
+4. Report that project config applies only when Codex has repository trust.
 
 ## Update
 
@@ -59,26 +58,27 @@ Ignore local drafts, historical labels and installation receipts for policy sele
 2. If the guidance block is valid and the config is absent or managed, run:
 
    ```bash
-   node <skill-root>/scripts/sync-guidance.mjs update --target <repo-root> --expected-main <sha> --with-roles
+   node <skill-root>/scripts/sync-guidance.mjs update --target <repo-root> --expected-main <sha>
    ```
 
-3. Review all diffs. Omit `--with-roles` for guidance/config only.
-   Resolve conflicting role copies separately after review.
+3. Review all diffs. The helper lists retired `comins_*` role files but never
+   deletes them. Compare them with their receipt. Move edited prose to `Module
+   Guidance` and edited run settings such as `sandbox_mode` to a module-owned
+   agent file, verify, then remove separately. Keep unknown files.
 
 ## Verify and report
 
 - Run `git diff --check` and the target's applicable instruction/security tests.
 - Parse `.codex/config.toml` and report the repository trust boundary.
 - Run the target's baseline only when the change also affects product behavior,
-  runtime configuration, security, release, or a test contract. Guidance/model config alone uses instruction and config checks.
+  runtime configuration, security, release, or a test contract. Guidance/config alone uses instruction and config checks.
 - Report changed files, source Governance commit, executed checks, and residual
   risks.
 
 ## Common mistakes
 
-- Do not use another module's `AGENTS.md` as the common source.
-- Use only verified module scripts and boundaries.
-- Keep module commands outside managed blocks.
+- Use verified module commands, outside managed blocks.
 - Do not add a Contract version to module guidance or tests.
+- Keep empty managed config blocks.
 - Do not replace an unmarked project config or claim that tracked config is active
   without repository trust.

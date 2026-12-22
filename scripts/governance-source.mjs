@@ -16,8 +16,6 @@ export function latestGovernance() {
     'origin', 'refs/heads/main:' + ref);
   const revision = git('rev-parse', '--verify', ref + '^{commit}').trim();
   const read = path => git('show', revision + ':' + path);
-  const entries = path => git('ls-tree', '-z', '--name-only', revision + ':' + path)
-    .split('\0').filter(Boolean);
   if (!read('COMINS_CONTRACT.md').trim()) throw new Error('missing Contract');
-  return { revision, read, entries };
+  return { revision, read };
 }

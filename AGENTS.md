@@ -14,7 +14,7 @@
 - Read `OSS_LICENSE_POLICY.md`, `SENSITIVE_DATA_STANDARD.md`, and
   `RELEASE_POLICY.md` only when the Contract triggers that stage.
 - Modules read the latest Contract on `main`, so a merged revision applies to
-  all of them. Managed guidance, config and role copies need a separate sync;
+  all of them. Managed guidance and config need a separate sync;
   a Governance change does not modify or verify module products.
 
 ## Verification

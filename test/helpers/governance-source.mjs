@@ -16,8 +16,8 @@ export function governanceFixture(root) {
   git('init', '-q', '-b', 'main', remote);
   git('-C', remote, 'config', 'user.name', 'comins-ci');
   git('-C', remote, 'config', 'user.email', ['comins-ci', 'users.noreply.github.com'].join('@'));
-  for (const path of ['COMINS_CONTRACT.md', 'templates/module', '.codex/agents',
-    'docs/agent-roles.md', 'docs/agent-handoff.md', 'scripts', '.agents/skills/comins-reference/scripts']) {
+  for (const path of ['COMINS_CONTRACT.md', 'templates/module',
+    'scripts', '.agents/skills/comins-reference/scripts']) {
     cpSync(join(root, path), join(remote, path), { recursive: true });
   }
   function commit() {

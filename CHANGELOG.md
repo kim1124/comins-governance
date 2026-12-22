@@ -8,6 +8,22 @@
 - Added concise public bug and feature Issue Form templates, a strict read-only
   Codex analysis schema, and a maintainer-gated GitHub comment workflow.
 - Added the `comins-request` skill for a concise copyable maintainer work brief.
+- Removed the shared agent role guide, handoff guide, role files, role installer
+  and Codex launcher. Model, effort and delegation choices now belong to the
+  host's own guidance. Host-neutral delegation, review and evidence rules moved
+  into the Contract, whose size limit rose from 7,300 to 8,800 bytes to keep
+  them. The shared `high` effort ceiling is gone; the host sets it.
+- Managed config no longer sets a model, reasoning or Plan effort, or subagent
+  defaults, and keeps only its markers. After syncing, modules use the host's
+  defaults. The update stops if this would move module keys to another table.
+- The license stage now names the actual tarball or web build as the thing to
+  inspect for bundled material, notices and license texts.
+- Removed `--with-roles` from `$comins-reference`. Update the local Governance
+  checkout before syncing a module: an older helper fails when it asks for roles
+  that `main` no longer has. The helper lists role files left in a module but
+  never deletes them. Review and remove project and personal `comins_*` copies
+  separately, then start a new session.
+- Removed dated model names and defaults from the guidance audit references.
 
 ## 2026-12-15
 

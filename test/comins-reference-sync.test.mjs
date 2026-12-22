@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
+  chmodSync,
   existsSync,
   mkdtempSync,
   mkdirSync,
@@ -329,30 +330,114 @@ test("refuses a symlinked .codex directory without changing external contents", 
   assert.equal(readFileSync(externalConfig, "utf8"), originalConfig);
 });
 
-test("one reviewed main revision supplies guidance, config and roles before any write", () => {
+test("one reviewed main revision supplies guidance and config before any write", () => {
   const target = createRepository();
   const agents = join(target, "AGENTS.md");
   const before = canonicalBlock().replace("# Comins Module", "# Previous Module");
   writeFileSync(agents, before);
-  const reviewed = source.advance("docs/agent-handoff.md", "Reviewed content\n");
-  const latest = source.advance("docs/agent-handoff.md", "Changed content\n");
-  const update = (sha) => run("update", target, "--expected-main", sha, "--with-roles");
+  const path = "templates/module/AGENTS.template.md";
+  const template = readFileSync(templatePath, "utf8");
+  const reviewed = source.advance(path, template.replace("# Comins Module", "# Reviewed Module"));
+  const latest = source.advance(path, template);
+  const update = (sha) => run("update", target, "--expected-main", sha);
   assert.equal(update(reviewed).status, 1);
   assert.equal(readFileSync(agents, "utf8"), before);
   assert.equal(existsSync(join(target, ".codex")), false);
-  const role = join(target, ".codex/agent-handoff.md");
-  mkdirSync(dirname(role));
-  writeFileSync(role, "Unreviewed local content\n");
-  assert.equal(update(latest).status, 1);
-  assert.equal(readFileSync(agents, "utf8"), before);
-  assert.equal(existsSync(join(target, ".codex/config.toml")), false);
-  assert.equal(readFileSync(role, "utf8"), "Unreviewed local content\n");
-  rmSync(role);
-  assert.equal(update(latest).status, 0);
+  const result = update(latest);
+  assert.equal(result.status, 0);
+  assert.equal(result.stderr, "");
   assert.equal(readFileSync(agents, "utf8"), canonicalBlock());
-  assert.equal(readFileSync(role, "utf8"), "Changed content\n");
-  const receipt = JSON.parse(readFileSync(join(target, ".codex/comins-role-installation.json"), "utf8"));
-  assert.equal(receipt.sourceRevision, latest);
+  assert.equal(readFileSync(join(target, ".codex/config.toml"), "utf8"), `${canonicalConfigBlock()}\n`);
+});
+
+test("rejects the removed role option without changing the target", () => {
+  const target = createRepository();
+  const agents = join(target, "AGENTS.md");
+  const before = canonicalBlock().replace("# Comins Module", "# Previous Module");
+  writeFileSync(agents, before);
+  const git = (...args) => execFileSync("git", ["-C", source.checkout, ...args], { encoding: "utf8" });
+  git("fetch", "--quiet", "origin");
+  const latest = git("rev-parse", "origin/main").trim();
+  for (const options of [["--with-roles"], ["--expected-main", latest, "--with-roles"]]) {
+    const result = run("update", target, ...options);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+    assert.equal(result.stderr, "comins-reference: --with-roles was removed; rerun without it\n");
+    assert.equal(readFileSync(agents, "utf8"), before);
+    assert.equal(existsSync(join(target, ".codex")), false);
+  }
+  assert.equal(run("update", target, "--expected-main", latest).status, 0);
+});
+
+test("lists shipped role files without deleting them or naming module agents", () => {
+  const target = createRepository();
+  writeFileSync(join(target, "AGENTS.md"), canonicalBlock());
+  mkdirSync(join(target, ".codex/agents"), { recursive: true });
+  const names = ["architect", "debugger", "explorer", "integrator", "operator",
+    "orchestrator", "planner", "reviewer", "verifier", "worker"];
+  const retired = [...names.map((name) => `.codex/agents/comins_${name}.toml`), ".codex/agent-handoff.md",
+    ".codex/agent-roles.md", ".codex/comins-role-installation.json"];
+  const own = [".codex/agents/custom.toml", ".codex/agents/comins_support.toml"];
+  for (const path of [...retired, ...own]) writeFileSync(join(target, path), "local edit\n");
+  const result = run("update", target);
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, "comins-reference: updated\n");
+  assert.equal(result.stderr, `comins-reference: review retired role files:\n- ${retired.join("\n- ")}\n`);
+  for (const path of [...retired, ...own]) {
+    assert.equal(readFileSync(join(target, path), "utf8"), "local edit\n");
+  }
+});
+
+test("does not follow a linked agents directory when listing retired roles", () => {
+  const target = createRepository();
+  writeFileSync(join(target, "AGENTS.md"), canonicalBlock());
+  mkdirSync(join(target, ".codex"));
+  const external = mkdtempSync(join(tmpdir(), "comins-reference-external-agents-"));
+  temporaryRoots.push(external);
+  writeFileSync(join(external, "comins_reviewer.toml"), "external\n");
+  symlinkSync(external, join(target, ".codex/agents"));
+  const result = run("update", target);
+  assert.equal(result.status, 0);
+  assert.equal(result.stderr, "comins-reference: could not check .codex/agents for retired role files\n");
+});
+
+test("updates even when retired roles cannot be inspected", { skip: process.getuid?.() === 0 }, () => {
+  const target = createRepository();
+  writeFileSync(join(target, "AGENTS.md"), canonicalBlock());
+  const agents = join(target, ".codex/agents");
+  mkdirSync(agents, { recursive: true });
+  chmodSync(agents, 0o000);
+  try {
+    const result = run("update", target);
+    assert.equal(result.status, 0);
+    assert.equal(result.stderr, "comins-reference: could not check .codex/agents for retired role files\n");
+  } finally {
+    chmodSync(agents, 0o700);
+  }
+});
+
+test("refuses to move module keys out of the previous managed table", () => {
+  const target = createRepository();
+  const agents = join(target, "AGENTS.md");
+  const before = canonicalBlock().replace("# Comins Module", "# Previous Module");
+  writeFileSync(agents, before);
+  mkdirSync(join(target, ".codex"));
+  const config = join(target, ".codex/config.toml");
+  const old = `${configStart}\nmodel = "old"\n\n[agents]\ndefault_subagent_model = "old"\n${configEnd}\n`;
+  const unsafe = `${old}# module setting\nmax_threads = 4\n`;
+  writeFileSync(config, unsafe);
+  const refused = run("update", target);
+  assert.equal(refused.status, 1);
+  assert.match(refused.stderr, /keys after the managed config block would change table/);
+  assert.equal(readFileSync(agents, "utf8"), before);
+  assert.equal(readFileSync(config, "utf8"), unsafe);
+
+  const own = "\n[features]\nmodule_flag = true\n";
+  writeFileSync(config, `${old}${own}`);
+  for (let pass = 0; pass < 2; pass += 1) {
+    assert.equal(run("update", target).status, 0);
+    assert.equal(readFileSync(config, "utf8"), `${canonicalConfigBlock()}\n${own}`);
+  }
 });
 
 test("uses the latest main template even with a dirty local copy and fails closed offline", () => {
@@ -365,6 +450,12 @@ test("uses the latest main template even with a dirty local copy and fails close
   assert.equal(run("init", target).status, 0);
   assert.equal(readFileSync(join(target, "AGENTS.md"), "utf8"), latest);
   source.disconnect();
+  const option = run("update", target, "--with-roles");
+  assert.equal(option.status, 1);
+  assert.match(option.stderr, /--with-roles was removed/);
+  const misplaced = run("update", "--expected-main", "0".repeat(40), "--with-roles");
+  assert.equal(misplaced.status, 1);
+  assert.equal(misplaced.stderr, "comins-reference: failed\n");
   const other = createRepository();
   assert.equal(run("init", other).status, 1);
   assert.equal(existsSync(join(other, "AGENTS.md")), false);

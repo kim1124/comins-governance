@@ -23,7 +23,10 @@ test("routes initialization and marked updates through the deterministic helper"
   assert.match(skill, /scripts\/sync-guidance\.mjs update --target/);
   assert.ok(skill.includes("git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main"));
   assert.match(skill, /git show <sha>:<path>/);
-  assert.match(skill, /--expected-main <sha> --with-roles/);
+  assert.match(skill, /--expected-main <sha>$/m);
+  assert.doesNotMatch(skill, /--with-roles/);
+  assert.match(skill, /run settings such as `sandbox_mode` to a module-owned\s+agent file/);
+  assert.match(skill, /retired `comins_\*` role files but never\s+deletes them/);
   assert.doesNotMatch(skill, /version-mismatch stop/);
   assert.match(skill, /COMINS_CONTRACT\.md/);
   assert.match(skill, /CHANGELOG\.md/);
@@ -32,7 +35,7 @@ test("routes initialization and marked updates through the deterministic helper"
   assert.match(skill, /repository trust/i);
   assert.match(skill, /preserve[^\n]*module-specific guidance/i);
   assert.match(skill, /only existing sources needed/i);
-  assert.match(skill, /guidance\/model config alone/i);
+  assert.match(skill, /guidance\/config alone/i);
 });
 
 test("fails closed for legacy guidance and protects external operations", () => {
