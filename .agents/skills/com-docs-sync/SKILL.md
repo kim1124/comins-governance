@@ -1,6 +1,6 @@
 ---
 name: com-docs-sync
-description: Automatically use after Comins development and required implementation checks pass, before reporting completion, even without a documentation request. Also use for explicit product documentation audits, syncs, merged PRs and releases. Covers 문서 동기화, CHANGELOG.md, README.md, all product guides, APIs, examples, Playground and Comins Website.
+description: Use only for Comins repositories, never for other projects. Automatically use after Comins development and required implementation checks pass, before reporting completion, even without a documentation request. Also use for explicit product documentation audits, syncs, merged PRs and releases. Covers 문서 동기화, CHANGELOG.md, README.md, all product guides, APIs, examples, Playground and Comins Website.
 ---
 
 # Comins 문서 동기화
@@ -9,7 +9,9 @@ description: Automatically use after Comins development and required implementat
 
 ## 범위와 기준
 
-- **자동 호출** — 모든 Comins 개발 작업에서 모듈별 최종 구현이 필수 검증을 모두 통과하면 담당 메인은 별도 요청 없이 즉시 이 스킬을 실행해 영향받은 제품 문서를 갱신하고 검증한다. 문서 검증까지 마친 뒤 완료를 보고한다. 검증 중 코드가 바뀌면 마지막 수정의 영향 범위를 재검증한 뒤 문서를 다시 대조한다. 필수 검증이 실패했거나 미실행이면 해당 모듈의 남은 항목을 보고하고 통과 후 이어 간다. 통과한 다른 모듈은 독립 처리한다.
+- **절대 금지** — 라이선스 위반과 개인정보·비밀값 유출은 어떤 경우에도 허용하지 않는다. 문서, 예제, 이미지·영상, 로그, 커밋·PR 내용을 커밋하거나 공개하기 전에 Governance의 OSS_LICENSE_POLICY.md와 SENSITIVE_DATA_STANDARD.md로 확인한다. 출처나 라이선스가 불명확한 자료는 넣지 않는다. 위반이나 의심 항목을 찾으면 해당 작업을 멈추고, 값은 적지 않은 채 사용자에게 보고한다.
+- **보안 취약점** — 제품 코드, 의존성, 설정, 실행 예제, 배포 구성이 바뀌었으면 문서를 갱신하기 전에 해당 리비전에 유효한 취약점 점검 결과를 확인하고, 없으면 변경 범위만 점검한다. 글만 고친 문서 작업에는 새 점검을 요구하지 않는다. 새로 점검할 때 의존성이나 lockfile이 바뀌었으면 모듈이 정한 취약점 검사를, 정한 것이 없으면 패키지 관리자의 검사를 실행한다. 외부 입력, 인증·권한, 네트워크, 배포 권한처럼 보안에 민감한 변경은 Governance의 .agents/skills/security-scan/SKILL.md 기준을 따른다. 문서와 예제가 취약한 버전이나 위험한 사용법을 안내하지 않는지도 확인한다. 이번 변경에 영향을 주는 취약점이 남았거나 필요한 점검을 하지 못했으면 완료로 보고하지 않는다. 수정 전 취약점은 공개 문서·이슈·PR에 적지 않고 사용자에게 비공개로 보고한다.
+- **자동 호출** — 모든 Comins 개발 작업에서 모듈별 최종 구현이 필수 검증을 모두 통과하면 담당 메인은 별도 요청 없이 즉시 이 스킬을 실행해 영향받은 제품 문서를 갱신하고 검증한다. Website에 영향이 있으면 패키징을 기다리지 않고 이때 운영 사이트와 분리된 작업 공간에서 한영 문서와 예제의 초안을 준비한다. 이 자동 허용은 로컬 초안의 작성과 검증까지이며 Website의 커밋·push·PR·배포는 기존 승인 범위를 따른다. 사용자가 Website나 다른 저장소를 고치지 말라고 명시했으면 필요한 변경만 보고한다. 모듈 이름만 지정한 요청은 이런 제한으로 보지 않는다. 미게시 변경은 제품 게시 후에 공개한다. 문서 검증까지 마친 뒤 완료를 보고한다. 검증 중 코드가 바뀌면 마지막 수정의 영향 범위를 재검증한 뒤 문서를 다시 대조한다. 필수 검증이 실패했거나 미실행이면 해당 모듈의 남은 항목을 보고하고 통과 후 이어 간다. 통과한 다른 모듈은 독립 처리한다.
 - **통합 검증** — 모듈의 필수 통합 검증이 문서나 패키지에 의존하면 필요한 문서를 먼저 갱신한다. 최종 변경본에서 필수 통합 검증을 마친 뒤 마지막 수정까지 문서에 반영됐는지 확인한다.
 - **패키징 전** — 모듈의 제품 문서를 갱신하고 Comins Website의 한영 문서와 실행 예제도 함께 최신화한다. 배포용 패키지를 만들기 전에 문서 갱신과 검증을 끝낸다. 모듈 원본과 패키지 배포 목록에 필요한 변경이 모두 반영된 리비전에서 패키지를 만든다.
 - **npm 배포** — 스테이징 또는 직접 게시 전에 공식 절차로 만든 실제 배포 파일의 제품 문서 목록과 내용을 해당 버전의 배포 대상 최종 문서와 대조한다. 문서가 누락됐거나 이전 내용이 남아 있으면 게시를 보류한다. 패키징 후 모듈 원본이나 배포 목록을 수정하면 다시 패키징하고 새 파일을 대조한다.
