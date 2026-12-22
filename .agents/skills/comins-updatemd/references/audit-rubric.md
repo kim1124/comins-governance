@@ -2,18 +2,14 @@
 
 ## External baseline
 
-Checked 2026-10-12 against OpenAI's
-[Astra and Sol guidance](https://developers.openai.com/api/docs/guides/latest-model)
-and [skill/prompt audit guidance](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra).
-Astra is sensitive to conflicting skills and approval boundaries and may
-over-test small changes. Use narrow skill triggers, conditional references,
-existing authorization, explicit completion criteria, and affected checks.
+Check the host vendor's current official model and prompt guidance when
+freshness is requested, and record the source and date in the audit report, not
+here. Use narrow skill triggers, conditional references, existing authorization,
+explicit completion criteria, and affected checks.
 
-The [Sol model page](https://developers.openai.com/api/docs/models/gpt-6.1-sol)
-checked then lists an API default effort of medium; Codex client defaults can differ. Comins config uses
-medium execution and planning, with a policy ceiling of high. Do not
-translate effort levels between generations or claim this ceiling is enforced
-by the client. Keep model values in configuration, not automatic-guidance prose.
+Do not translate effort levels between generations or claim that a policy
+ceiling is enforced by the client. Keep model values in host configuration, not
+automatic-guidance prose.
 
 Codex
 [discovers AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
@@ -37,8 +33,8 @@ discovery after plugin updates. Do not edit bundled or cached skill sources.
 Anthropic's [context guidance](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
 also favors high-signal context and just-in-time retrieval. The
 [AGENTS.md study](https://arxiv.org/html/2602.11988v3) motivates measured
-comparisons, but its Python/earlier-model results do not establish Comins,
-Astra, or Sol gains. No time or token improvement is inferred from bytes.
+comparisons, but its Python/earlier-model results do not establish gains for
+Comins or current models. No time or token improvement is inferred from bytes.
 
 ## Instruction layers
 
@@ -85,8 +81,8 @@ or completion constraint.
 ## Development-flow decision
 
 Treat the routes below as risk criteria, not a mandatory sequence of skills.
-Retain project facts, completion criteria, and deterministic gates for both
-Astra and Sol. Add procedural guidance only for an observed gap or an explicitly
+Retain project facts, completion criteria, and deterministic gates for every
+model. Add procedural guidance only for an observed gap or an explicitly
 requested workflow; popularity is not evidence of a model-specific benefit.
 Inspect historical plans for obsolete skill requirements before reusing them.
 Preserve their implementation evidence while removing superseded execution

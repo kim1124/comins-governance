@@ -54,7 +54,7 @@ test("keeps one current Contract and managed module block", () => {
   assert.ok(Buffer.byteLength(agents) <= 1_400);
   assert.ok(Buffer.byteLength(moduleAgents) <= 1_000);
   assert.ok(Buffer.byteLength(readme) <= 1_800);
-  assert.ok(Buffer.byteLength(contract) <= 7_300);
+  assert.ok(Buffer.byteLength(contract) <= 8_800);
   assert.ok(moduleAgents.includes(
     "[Comins Contract](https://github.com/kim1124/comins-governance/blob/main/COMINS_CONTRACT.md)",
   ));
@@ -65,22 +65,17 @@ test("keeps one current Contract and managed module block", () => {
   assert.doesNotMatch(moduleAgents, /heading does not match|local-only/i);
 });
 
-test("keeps model settings in managed configuration instead of prose", () => {
+test("leaves model and effort choices to the host and keeps empty sync markers", () => {
   const expected = [
     "# comins-reference:managed-start",
-    'model = "gpt-6.2-sol"',
-    'model_reasoning_effort = "medium"',
-    'plan_mode_reasoning_effort = "medium"',
-    "",
-    "[agents]",
-    'default_subagent_model = "gpt-6.2-sol"',
-    'default_subagent_reasoning_effort = "medium"',
     "# comins-reference:managed-end",
     "",
   ].join("\n");
-
   assert.equal(governanceConfig, expected);
   assert.equal(moduleConfig, expected);
+  for (const config of [governanceConfig, moduleConfig]) {
+    assert.doesNotMatch(config, /^\s*(?:model|default_subagent_model|model_reasoning_effort|plan_mode_reasoning_effort|default_subagent_reasoning_effort)\s*=/m);
+  }
   assert.doesNotMatch(agents, /gpt-5\.6|`xhigh`|`max`|`ultra`|Plan mode/i);
   assert.doesNotMatch(moduleAgents, /gpt-5\.6|`xhigh`|`max`|`ultra`|Plan mode/i);
 });
@@ -105,7 +100,7 @@ test("keeps the management order and execution rules in the Contract only", () =
   assert.match(contractOrder, /run\s+only the stages triggered by the requested change/i);
   assert.match(contractOrder, /does not trigger unrelated module/i);
   assert.match(contractOrder, /General-purpose skills and historical plans.+cannot add\s+stages/is);
-  assert.match(contractOrder, /Use subagents only when the maintainer\s+requests delegation/i);
+  assert.match(contractOrder, /Use subagents only when the maintainer\s+requests delegation, the host's own guidance calls for it/i);
   assert.match(contractOrder, /never full conversation history/i);
   assert.match(contract, /broad gate.+only when\s+the selected route requires it/is);
   assert.match(contract, /retry does not\s+restart research, planning, review/i);
@@ -132,6 +127,32 @@ test("keeps the management order and execution rules in the Contract only", () =
   assert.match(moduleAgents, /only\s+common-policy owner/i);
   assert.match(readme, /sole common execution-policy\s+source/i);
   assert.match(agents, /Do not run independent module product gates for a Governance-only change/i);
+});
+
+test("keeps host-neutral agent and evidence rules in the Contract", () => {
+  const rules = section(contract, "## Agents and Models").replace(/\s+/g, " ");
+  for (const rule of [
+    /belong to the host's own guidance\. They never widen this Contract's approval, permission, cost or publication authority, or weaken its security, verification or release requirements/,
+    /Do not bypass approvals or the sandbox/,
+    /secrets or personal data in a brief, search, environment variable, log or attachment/,
+    /brief names the Git root, base revision or uncommitted state, owned paths, existing changes to preserve, completion criteria and required checks/,
+    /Inspect the resulting diff before accepting/,
+    /Adopt only findings confirmed against code, tests or cited sources, and report unresolved material disagreement/,
+    /Keep its changes and successful checks/,
+    /reviewers stay read-only and judge code, tests and the diff/,
+    /Verifiers check the stated revision or uncommitted state without changing the product/,
+    /stopped writing before reassigning its paths/,
+    /Do not report completion while an agent can still change the result/,
+    /only observed runtime models.*instead of silently substituting/,
+    /confirm its repository, revision, environment and required checks/,
+  ]) assert.match(rules, rule);
+  const evidence = section(contract, "## Change, Git, and Verification").replace(/\s+/g, " ");
+  assert.match(evidence, /never weaken assertions to pass/);
+  assert.match(evidence, /failed, skipped and not-run checks, separately/);
+  assert.match(evidence, /different uncommitted changes is a different state/);
+  for (const text of [contract, agents, moduleAgents, readme]) {
+    assert.doesNotMatch(text, /agent-roles|agent-handoff|\bgpt-\d|\b(?:Opus|Astra|Sol|Gemini)\b/);
+  }
 });
 
 test("keeps the manager overview out of the active instruction surface", () => {

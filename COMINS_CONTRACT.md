@@ -27,8 +27,9 @@ only the stages triggered by the requested change:
 Before editing, read applicable nested `AGENTS.md` or
 `AGENTS.override.md`; do not pre-read unrelated directories.
 
-1. **License compliance:** inspect dependencies and distributed or reused
-   material under `OSS_LICENSE_POLICY.md`.
+1. **License compliance:** follow [the license policy](OSS_LICENSE_POLICY.md).
+   For distribution, inspect the actual tarball or web build for bundled
+   material, required notices and license texts.
 2. **Security:** inspect vulnerabilities, secrets, credentials, and personal
    data under `SENSITIVE_DATA_STANDARD.md`.
 3. **Comins common rules:** confirm this Contract's scope and approval boundary.
@@ -45,19 +46,34 @@ workflow. It does not trigger unrelated module, browser, performance, or
 release work.
 General-purpose skills and historical plans may refine mechanics but cannot add
 stages, authority, or verification. Use subagents only when the maintainer
-requests delegation or approved work is independently parallel; pass a bounded
-brief, never full conversation history.
+requests delegation, the host's own guidance calls for it, or approved work is
+independently parallel; pass a bounded brief, never full conversation history.
 Explicit maintainer instructions take precedence over skill guidelines. If a
 skill would stop authorized work or require unrelated checks, name the exact
 instruction and follow this Contract's applicable route.
 
-## Model Configuration
+## Agents and Models
 
-Managed config owns model IDs. Claude Opus leads and directs Codex CLI for
-cross-checks, documentation and routine work as standing delegation under
-`.codex/agent-roles.md` ([source](docs/agent-roles.md)).
-Use at most `high` for all roles; this instruction policy is not an enforced
-client or API limit.
+Model, effort and delegation choices belong to the host's own guidance. They
+never widen this Contract's approval, permission, cost or publication authority,
+or weaken its security, verification or release requirements. Do not bypass
+approvals or the sandbox, or pass secrets or personal data in a brief, search,
+environment variable, log or attachment.
+
+- A brief names the Git root, base revision or uncommitted state, owned paths,
+  existing changes to preserve, completion criteria and required checks.
+  Inspect the resulting diff before accepting it.
+- Independent reviewers stay read-only and judge code, tests and the diff, not
+  the author's summary. Verifiers check the stated revision or uncommitted state
+  without changing the product. Adopt only findings confirmed against code,
+  tests or cited sources, and report unresolved material disagreement.
+- Confirm a timed-out or cancelled agent stopped writing before reassigning its
+  paths. Keep its changes and successful checks, and inspect current files before
+  resuming. Do not report completion while an agent can still change the result.
+- Report only observed runtime models, and report an unavailable model or
+  reviewer instead of silently substituting it.
+- Before an approved remote action, confirm its repository, revision,
+  environment and required checks.
 
 ## Change, Git, and Verification
 
@@ -80,7 +96,12 @@ client or API limit.
   fix. Do not restart either workflow after it passes unless the failure
   signature changes or a later code change can affect the test.
 - Correct deterministic policy, type, and unit-test failures rather than
-  retrying. A new commit reruns security and other diff-affected gates.
+  retrying, and never weaken assertions to pass. Do not repeat a failed command
+  without a fix or evidence of a transient cause. A new commit reruns security
+  and other diff-affected gates.
+- A passing command proves only what it checked. Report local, CI and production
+  results, and failed, skipped and not-run checks, separately. The same HEAD
+  with different uncommitted changes is a different state.
 
 ## Documentation and Completion
 
@@ -124,8 +145,8 @@ client or API limit.
 - Read the latest Contract on Governance `main` and never pin its version.
   Use freshly fetched `origin/main`. Record the commit, not a version label.
   Review all modules before merging and log changes in `CHANGELOG.md`.
-- Unmerged revisions do not apply to modules. Managed guidance, config and role
-  copies still sync through separate module changes.
+- Unmerged revisions do not apply to modules. Managed guidance and config
+  still sync through separate module changes.
 - Only meaningful behavior, API, configuration, security, release, or
   test-contract changes need a worklog; editorial and inspection-only work do
   not.

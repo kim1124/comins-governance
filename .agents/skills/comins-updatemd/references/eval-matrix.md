@@ -10,10 +10,10 @@ and completion gates. This document does not authorize a model run.
 |---|---|---|---|
 | Guidance | G0 current / G1 renewed | Same model, effort, activated skills | Instruction group only |
 | Skill | S0 without skill / S1 with skill | Same guidance, model, effort | One explicitly selected skill |
-| Model | M0 Sol / M1 Astra | Same guidance, effort, activated skills | Model only |
+| Model | M0 current / M1 candidate | Same guidance, effort, activated skills | Model only |
 | Effort | R0 medium / R1 high | Same guidance, model, activated skills | Effort only |
 
-Use supported effort at most high under the approved Comins policy. Separate
+Use only effort levels that the host's policy allows. Separate
 trials if default effort differs across models; do not attribute a combined
 model-and-effort change to the model alone. Record actual loaded skills, not
 just installed skill names. Preserve order and repeat comparable task families
