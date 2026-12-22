@@ -126,7 +126,8 @@ environment variable, log or attachment.
   Require an open docs PR or a no-impact report.
 - Prepare Website guides and demos before packaging. Public Website documents
   follow published packages. Run Website sync after release.
-- Other repositories and external publication retain existing approval boundaries.
+- Local Website drafts need no separate request.
+  Other repositories and external publication retain existing approval boundaries.
 
 ## Common Module Boundaries
 

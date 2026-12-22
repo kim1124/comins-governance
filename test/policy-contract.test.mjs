@@ -185,6 +185,11 @@ test("requires affected documentation and its verification before development co
   assert.ok(docs.includes(`(${skill}/SKILL.md)`));
   const instructions = readPolicy(`${skill}/SKILL.md`);
   assert.match(instructions, /^name: com-docs-sync$/m);
+  assert.match(instructions, /^description: Use only for Comins repositories, never for other projects\./m);
+  assert.match(instructions, /라이선스 위반과 개인정보·비밀값 유출은 어떤 경우에도 허용하지 않는다/);
+  assert.match(instructions, /취약점 점검 결과를 확인하고, 없으면 변경 범위만 점검한다.*글만 고친 문서 작업에는 새 점검을 요구하지 않는다.*완료로 보고하지 않는다.*비공개로 보고한다/);
+  assert.match(instructions, /공개하기 전에.*OSS_LICENSE_POLICY\.md.*SENSITIVE_DATA_STANDARD\.md/);
+  assert.match(instructions, /Website에 영향이 있으면 패키징을 기다리지 않고.*로컬 초안의 작성과 검증까지.*기존 승인 범위를 따른다.*모듈 이름만 지정한 요청은 이런 제한으로 보지 않는다.*미게시 변경은 제품 게시 후에 공개한다/);
   assert.match(instructions, /필수 검증을 모두 통과하면.*별도 요청 없이.*갱신.*검증/);
   assert.match(instructions, /마지막 수정.*재검증.*문서를 다시 대조/);
   assert.match(instructions, /통합 검증.*문서.*먼저.*통합 검증/);
@@ -201,6 +206,7 @@ test("requires affected documentation and its verification before development co
   assert.match(docs, /all product documentation.*product guides.*Comins Website/i);
   assert.match(docs, /missing or failed required documentation updates or checks[\s\S]+block completion/i);
   assert.match(docs, /Modules own documentation sources and commands; new documents use the \[format\]\(docs\/document-format\.md\)/i);
+  assert.match(docs, /Local Website drafts need no separate request/i);
   assert.match(docs, /Other repositories and external publication retain existing approval boundaries/i);
   assert.match(readme, /COMINS_CONTRACT\.md#documentation-and-completion/);
   assert.match(docs, /feature or verification pull request merges, start a documentation follow-up without a separate request/i);

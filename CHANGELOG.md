@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `$com-docs-sync` now prepares affected Website drafts right after implementation
+  checks pass instead of waiting for packaging. Unpublished changes still go
+  public only after the package release. The skill applies to Comins repositories
+  only and forbids license violations and leaks of personal data or secrets.
+  It also requires a vulnerability check of changed code, dependencies,
+  configuration, examples and release setup before documentation is updated,
+  reusing results that are still valid.
+  The Contract states that local Website drafts need no separate request.
 - Added the pull request and CI baseline to the module checklist: one aggregate
   required check, merge-base comparison, grouped monthly Dependabot updates and
   shared GitHub Action pins.
