@@ -9,6 +9,7 @@ rewrites. Do not move or reformat existing records only to match it.
 
 | Document | Path | Language |
 |---|---|---|
+| Package README | `README.md` | English |
 | Documentation index | `docs/README.md` | Korean or English |
 | User guide | `docs/user/NN-topic.md` | English |
 | Korean user guide | `docs/ko/NN-topic.md`, same file name and section order | Korean |
@@ -34,6 +35,44 @@ the checker and record the exception in that module's `AGENTS.md`.
 - Report an unpatched vulnerability in a published version through the module's
   `SECURITY.md`, not in a public candidate document or worklog.
 - Never describe a candidate or unpublished change as supported.
+
+## Package README
+
+The README is the npm landing page. Use these H2 names in this order and leave
+out a section that has nothing to say. Product sections go where marked.
+
+1. H1: product name, such as `Comins Table`.
+2. Link row: 한국어 가이드, English guide, Changelog, Comins website. Then the
+   brand symbol, badges, an introduction of one to three sentences and one
+   `**Keywords:**` line with up to 15 search terms for shipped features.
+3. `## Demo`: animations and the published package version used to record them.
+   For each release of a package with demos, record the new version in the
+   release workspace before publishing. Play each clip and check that it shows
+   the documented interaction without rendering defects. Update the public
+   asset and its README version caption together after publishing that version.
+4. `## What's new in <version>`, such as `0.2.7`: only the version this README
+   ships with. Merge a new version's README only as part of its release. For each
+   release, replace this section instead of adding to it. Put anything users
+   must check or change first, keep it to about five short items, then link the
+   changelog. Link older migration notes from `## Documentation`.
+5. `## Installation`
+6. `## Quick Start`
+7. Product sections, such as `## Choose a framework`.
+8. `## Features`
+9. `## Browser support and limits`
+10. `## Documentation`: guides in both languages and the API reference.
+11. `## Run the Playground locally`
+12. `## Development`, when contributors need more than the Playground.
+13. `## License and support`: license, third-party notices, security reports.
+
+Keep the README to about 150 lines with one complete Quick Start example. Link
+guides for details, and confirm that a guide or the changelog has the
+information before you remove it from the README. Keep everything the first run
+needs, such as peer dependencies, CSS, and the target element.
+
+As an exception to the common rules, use absolute GitHub URLs for repository
+links and `raw.githubusercontent.com` URLs for images, because npm renders the
+README outside the repository.
 
 ## Documentation index
 
