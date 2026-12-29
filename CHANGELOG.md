@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `docs/document-format.md` now defines a common package README: section names and
+  order, a keywords line, a length target, and a What's new section that covers
+  only the version the README ships with. Demo GIFs identify the published
+  version used to record them and are re-recorded before each demo-bearing release.
 - `$com-docs-sync` now prepares affected Website drafts right after implementation
   checks pass instead of waiting for packaging. Unpublished changes still go
   public only after the package release. The skill applies to Comins repositories
